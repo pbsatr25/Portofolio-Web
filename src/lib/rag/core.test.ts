@@ -90,16 +90,23 @@ describe("prompt", () => {
     expect(systemPrompt(ctx)).toContain(`<context>\n${ctx}\n</context>`);
   });
 
+  const chunks = [
+    { source: "A", text: "alpha", score: 0.812 },
+    { source: "B", text: "beta", score: 0.75 },
+  ];
+
   it("maps valid [n] markers to citations and drops invented ones", () => {
-    const chunks = [
-      { source: "A", text: "alpha", score: 0.812 },
-      { source: "B", text: "beta", score: 0.75 },
-    ];
     const { answer, citations } = mapCitations("Built X [2]. Also Y [1] and Z [7]. Again [2].", chunks);
     expect(answer).toBe("Built X [2]. Also Y [1] and Z. Again [2].");
     expect(citations.map((c) => [c.index, c.source, c.score])).toEqual([
       [2, "B", 0.75],
       [1, "A", 0.81],
     ]);
+  });
+
+  it("reads grouped markers like [2, 1] and splits them into [2][1]", () => {
+    const { answer, citations } = mapCitations("Kuliah dan KOMATIK [2, 1]. Hobi [1,7].", chunks);
+    expect(answer).toBe("Kuliah dan KOMATIK [2][1]. Hobi [1].");
+    expect(citations.map((c) => c.index)).toEqual([2, 1]);
   });
 });

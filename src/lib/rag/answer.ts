@@ -34,6 +34,7 @@ export async function answer(message: string, history: ChatTurn[]): Promise<Chat
   if (blocked) return { answer: REPLIES.blocked, mode: "blocked", citations: [], retrieved: retrieved(hits.length) };
 
   const { answer, citations } = mapCitations(text, hits);
-  // Path 1 when context was found and used; otherwise path 2 (light chat), which never carries citations.
-  return { answer, mode: hits.length ? "grounded" : "chat", citations, retrieved: retrieved(hits.length) };
+  // Path 1 only when the answer actually cites the CV. A retrieved chunk is not enough: off-topic questions can
+  // clear the threshold ("rekomendasi film" lands near the hobbies FAQ) and still get a chit-chat reply.
+  return { answer, mode: citations.length ? "grounded" : "chat", citations, retrieved: retrieved(hits.length) };
 }

@@ -74,6 +74,16 @@ describe("POST /api/chat", () => {
     expect(sent.systemInstruction.parts[0].text).toContain("Tidak ada dokumen relevan yang ditemukan.");
   });
 
+  it("counts an answer that cites nothing as light chat, even when a chunk was retrieved", async () => {
+    // "Rekomendasi film?" lands near the hobbies FAQ, but the reply is chit-chat, not a CV fact
+    generated = { candidates: [{ content: { parts: [{ text: "Coba The Social Network. Mau lihat proyeknya?" }] } }] };
+    const { POST } = await load();
+    const body = await (await POST(post({ message: "Rekomendasi film buat ngoding?" }))).json();
+    expect(body.retrieved.used).toBe(1);
+    expect(body.mode).toBe("chat");
+    expect(body.citations).toEqual([]);
+  });
+
   it("refuses private contact details without calling the model", async () => {
     const { POST } = await load();
     const body = await (await POST(post({ message: "Minta nomor WA Prihastomo dong" }))).json();

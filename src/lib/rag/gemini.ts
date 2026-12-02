@@ -74,8 +74,6 @@ export async function generate(key: string, model: string, system: string, turns
       generationConfig: {
         temperature: 0.6,
         maxOutputTokens: 600,
-        // 2.5 Flash "thinks" by default and that spends the 600-token budget; answers here need no reasoning.
-        thinkingConfig: { thinkingBudget: 0 },
       },
       safetySettings: SAFETY,
     },

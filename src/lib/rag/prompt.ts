@@ -64,11 +64,14 @@ ${context}
 export function mapCitations(answer: string, chunks: ContextChunk[]): { answer: string; citations: Citation[] } {
   const used: number[] = [];
   const text = answer
-    .replace(/\s*\[(\d+)\]/g, (m, n: string) => {
-      const i = Number(n);
-      if (i < 1 || i > chunks.length) return "";
-      if (!used.includes(i)) used.push(i);
-      return m;
+    // [n], or a group the model sometimes writes as [2, 3]; invented indexes are dropped
+    .replace(/(\s*)\[(\d+(?:\s*,\s*\d+)*)\]/g, (_, space: string, group: string) => {
+      const valid = group
+        .split(",")
+        .map(Number)
+        .filter((i) => i >= 1 && i <= chunks.length);
+      for (const i of valid) if (!used.includes(i)) used.push(i);
+      return valid.length ? space + valid.map((i) => `[${i}]`).join("") : "";
     })
     .trim();
   const citations = used.map((i) => ({

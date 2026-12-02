@@ -1,6 +1,8 @@
 // RAG phase 1 · Ingestion: header-based chunking (no dependency; replaces LangChain's MarkdownHeaderTextSplitter).
 // One chunk = one section under the deepest heading, so a project or a role is never cut in half. Each chunk
-// carries its heading path both as metadata and inside its text, so the embedding keeps the context.
+// carries its heading path both as metadata and inside its text, so the embedding keeps the context. The document
+// title (with the full name) heads every chunk too; otherwise the FAQ chunks, which repeat the name, outrank the
+// right section for any question that mentions it ("Prihastomo sekolah SMA di mana?").
 // Pure and import-free: also run by scripts/ingest.ts under plain Node.
 
 export type Chunk = {
@@ -40,7 +42,8 @@ export function chunkMarkdown(md: string): Chunk[] {
     const path = trail.slice(1).filter(Boolean); // drop the document title
     if (!text || !path.length) return;
     const source = short(path[path.length - 1]).replace(/^Q:\s*/, "FAQ · ");
-    out.push({ id: slug(path.join(" ")), source, path, text: `${path.join(" > ")}\n${text}` });
+    const title = trail[0] ? `${trail[0]}\n` : "";
+    out.push({ id: slug(path.join(" ")), source, path, text: `${title}${path.join(" > ")}\n${text}` });
   };
 
   for (const line of md.split(/\r?\n/)) {

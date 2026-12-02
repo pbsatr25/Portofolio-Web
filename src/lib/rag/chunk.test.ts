@@ -31,7 +31,7 @@ describe("chunkMarkdown", () => {
       ["Pengalaman", "Head of Software — Antistun (Januari – November 2026)"],
       ["Pengalaman", "Developer — Shardfall (Oktober 2026)"],
     ]);
-    expect(chunks[2].text.startsWith("Pengalaman > Head of Software")).toBe(true);
+    expect(chunks[2].text.startsWith("Profil\nPengalaman > Head of Software")).toBe(true); // title heads every chunk
     expect(chunks[2].text).toContain("Next.js, Supabase.");
   });
 

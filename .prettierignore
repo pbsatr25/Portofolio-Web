@@ -10,3 +10,4 @@ test-results
 .lighthouseci
 AGENTS.md
 next-env.d.ts
+src/content/generated

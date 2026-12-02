@@ -7,16 +7,16 @@ in the repo and through the bot: never put phone numbers, addresses or anything 
 
 ## Lifecycle
 
-| Phase       | What                                                                                              | Where                                                                     |
-| ----------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| 1. Ingest   | Markdown → one chunk per deepest heading, heading path kept in the text                           | `chunk.ts`, `scripts/ingest.ts`                                           |
-| 2. Embed    | Gemini embedding, 768-d, `RETRIEVAL_DOCUMENT`; unchanged chunks reuse their vector                | `gemini.ts`, `scripts/ingest.ts` → `src/content/generated/rag-index.json` |
-| 3. Retrieve | Question embedded (`RETRIEVAL_QUERY`), cosine over the in-memory index, top 4 ≥ threshold         | `vector.ts`, `answer.ts`                                                  |
-| 4. Augment  | Chunks wrapped as numbered `<chunk>` data in the 3-path system prompt; no match → fallback string | `prompt.ts`                                                               |
-| 5. Generate | Gemini 2.5 Flash, temperature 0.6, 600 tokens, safety filter; `[n]` markers mapped back to chunks | `gemini.ts`, `prompt.ts`                                                  |
-| Guardrails  | Input ≤ 500 chars, last 6 turns, privacy requests refused in code, IP rate limit 5/min · 30/day   | `guard.ts`, `src/app/api/chat/route.ts`                                   |
-| 6. Evaluate | QA set (facts, hobbies, chit-chat, privacy, injection) against a running site                     | `eval/questions.json`, `scripts/eval.ts`                                  |
-| 7. Serve    | `POST /api/chat` → `ChatResponse` (`types.ts`); UI in `src/components/sections/AskChat.tsx`       |                                                                           |
+| Phase       | What                                                                                                   | Where                                                                     |
+| ----------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
+| 1. Ingest   | Markdown → one chunk per deepest heading, heading path kept in the text                                | `chunk.ts`, `scripts/ingest.ts`                                           |
+| 2. Embed    | Gemini embedding, 768-d, `RETRIEVAL_DOCUMENT`; unchanged chunks reuse their vector                     | `gemini.ts`, `scripts/ingest.ts` → `src/content/generated/rag-index.json` |
+| 3. Retrieve | Question embedded (`RETRIEVAL_QUERY`), cosine over the in-memory index, top 4 ≥ 0.62 (measured)        | `vector.ts`, `answer.ts`                                                  |
+| 4. Augment  | Chunks wrapped as numbered `<chunk>` data in the 3-path system prompt; no match → fallback string      | `prompt.ts`                                                               |
+| 5. Generate | Gemini 3.5 Flash-Lite, temperature 0.6, 600 tokens, safety filter; `[n]` markers mapped back to chunks | `gemini.ts`, `prompt.ts`                                                  |
+| Guardrails  | Input ≤ 500 chars, last 6 turns, privacy requests refused in code, IP rate limit 5/min · 30/day        | `guard.ts`, `src/app/api/chat/route.ts`                                   |
+| 6. Evaluate | QA set (facts, hobbies, chit-chat, privacy, injection) against a running site                          | `eval/questions.json`, `scripts/eval.ts`                                  |
+| 7. Serve    | `POST /api/chat` → `ChatResponse` (`types.ts`); UI in `src/components/sections/AskChat.tsx`            |                                                                           |
 
 Why no vector database: ~30 chunks fit in memory and a linear scan takes microseconds. No database means no
 service-role key to leak and no access rules to misconfigure. Move to pgvector only if the corpus grows into the
