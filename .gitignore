@@ -53,3 +53,6 @@ next-env.d.ts
 # AI instructions and project docs: local only, never committed
 /AGENTS.md
 /docs/
+
+# RAG corpus source: local only. The built index (src/content/generated/rag-index.json) is committed, it is what the site serves.
+/src/content/knowledge/

@@ -140,3 +140,68 @@ test.describe("game", () => {
     await expect(play).toBeFocused();
   });
 });
+
+test.describe("Ask my CV", () => {
+  // Reduced motion keeps the section static; the API is mocked (no key in CI).
+  test.use({ reducedMotion: "reduce" });
+
+  const answer = {
+    answer: "I built the RAG assistant on Gemini [1].",
+    mode: "grounded",
+    citations: [{ index: 1, source: "Head of Software — Antistun", text: "Antistun > Gemini + pgvector", score: 0.82 }],
+    retrieved: { total: 26, used: 1, ms: 340 },
+  };
+
+  test("asks a question and shows the cited answer", async ({ page }) => {
+    let sent: { message: string } | null = null;
+    await page.route("**/api/chat", async (route) => {
+      sent = route.request().postDataJSON();
+      await route.fulfill({ json: answer });
+    });
+    await page.goto("/#ask");
+    const card = page.locator("[data-ask-card]");
+    await expect(card).toContainText("PIMNAS 39"); // server-rendered sample before any question
+    await card.getByLabel("Your question").fill("Apa yang kamu bangun di Antistun?");
+    await card.getByRole("button", { name: "Ask" }).click();
+    await expect(card.getByRole("log")).toContainText("I built the RAG assistant on Gemini [1].");
+    await expect(card.locator("#chunk-1")).toContainText("Head of Software — Antistun");
+    await expect(card).toContainText("Retrieved 1 of 26 chunks in 340 ms");
+    expect(sent!.message).toBe("Apa yang kamu bangun di Antistun?");
+    await expect(card.getByLabel("Your question")).toBeFocused();
+  });
+
+  test("labels off-topic chat, and explains rate limits and a closed API", async ({ page }) => {
+    const replies = [
+      {
+        status: 200,
+        json: {
+          ...answer,
+          answer: "Diaduk dong.",
+          mode: "chat",
+          citations: [],
+          retrieved: { total: 26, used: 0, ms: 120 },
+        },
+      },
+      { status: 429, json: { error: "Too many questions.", retryAfter: 42 } },
+      { status: 503, json: { error: "Ask my CV is not live yet." } },
+    ];
+    await page.route("**/api/chat", (route) => {
+      const r = replies.shift()!;
+      return route.fulfill({ status: r.status, json: r.json });
+    });
+    await page.goto("/#ask");
+    const card = page.locator("[data-ask-card]");
+    const ask = async (q: string) => {
+      await card.getByLabel("Your question").fill(q);
+      await card.getByRole("button", { name: "Ask" }).click();
+    };
+    await ask("Bubur diaduk atau tidak?");
+    await expect(card).toContainText("Light chat · not from my CV");
+    await expect(card.getByRole("log")).toContainText("Diaduk dong.");
+    await ask("lagi");
+    await expect(card.getByRole("alert")).toContainText("Try again in 42 s");
+    await ask("lagi");
+    await expect(card.getByRole("alert")).toContainText("not live yet");
+    await expect(card.getByRole("log")).toContainText("PIMNAS 39"); // falls back to the sample
+  });
+});

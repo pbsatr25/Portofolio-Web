@@ -274,7 +274,8 @@ export function Motion() {
     }
 
     // ── Text: headings and paragraphs rise line by line from a mask; pixel labels scramble in ──
-    const skip = "[data-statement], [data-hello], [data-marquee], dialog, [data-loader], [data-ask-card] li";
+    // [data-ask-card] is React-owned live text: SplitText rewrites the DOM and would break re-renders.
+    const skip = "[data-statement], [data-hello], [data-marquee], dialog, [data-loader], [data-ask-card]";
     for (const el of $("main h2, main h3, main p.text-lead, main p.text-body, main dd")) {
       if (el.closest(skip)) continue;
       SplitText.create(el, {

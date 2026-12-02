@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { ask } from "@/content/ask";
-import { DisabledButton } from "@/components/ui/Button";
+import { AskChat } from "./AskChat";
 import { PixelDivider } from "@/components/motion/PixelDivider";
 
 // Plot labels over the exported plot (437 × 360 crop), as % of that box.
@@ -14,7 +14,7 @@ const plotLabels = [
   { t: "3", x: 46.9, y: 68.3 },
 ];
 
-// DATA: POST /api/ask (fase akhir). Static sample of a finished answer until then.
+// Left column is static; the live card (AskChat) talks to POST /api/chat and starts on a server-rendered sample.
 export function AskMyCV() {
   return (
     <section data-stack data-ground="light" id="ask" aria-labelledby="ask-title" className="relative bg-bg">
@@ -48,79 +48,7 @@ export function AskMyCV() {
           </figure>
         </div>
 
-        <div data-ask-card className="flex flex-1 flex-col gap-6 bg-dark-raised p-5 text-on-dark xl:p-8">
-          <form className="flex flex-col gap-2">
-            <label htmlFor="ask-question" className="font-pixel text-pixel text-on-dark-muted">
-              Your question
-            </label>
-            <div className="flex flex-col gap-2 border border-dark-line bg-dark p-2 sm:flex-row sm:items-center sm:gap-4 sm:pl-5">
-              <input
-                id="ask-question"
-                name="question"
-                defaultValue={ask.question}
-                readOnly
-                maxLength={300}
-                className="min-h-11 flex-1 bg-transparent px-3 text-lead outline-none sm:px-0"
-              />
-              <DisabledButton variant="accent">
-                Ask <span className="text-small">· live soon</span>
-              </DisabledButton>
-            </div>
-          </form>
-          <p className="text-small text-on-dark-muted">{ask.status}</p>
-
-          <ol className="grid gap-4 md:grid-cols-3">
-            {ask.chunks.map((c) => {
-              const filled = Math.round(c.score * 10);
-              return (
-                <li
-                  key={c.index}
-                  id={`chunk-${c.index}`}
-                  className="flex flex-col gap-3 border border-dark-line bg-dark p-4"
-                >
-                  <div className="flex items-center gap-2">
-                    <span aria-hidden className="flex gap-0.5">
-                      {Array.from({ length: 10 }, (_, i) => (
-                        <span
-                          key={i}
-                          data-cell
-                          className={`size-2 ${i < filled ? "bg-accent-on-dark" : "bg-dark-line"}`}
-                        />
-                      ))}
-                    </span>
-                    <span className="font-pixel text-pixel">
-                      <span className="sr-only">Score </span>
-                      {c.score.toFixed(2)}
-                    </span>
-                  </div>
-                  <p className="text-small">{c.text}</p>
-                  <p className="mt-auto text-small text-on-dark-muted">
-                    [{c.index}] {c.source}
-                  </p>
-                </li>
-              );
-            })}
-          </ol>
-
-          <div role="log" aria-live="polite">
-            <p className="text-lead">
-              {ask.answer.map((part, i) => (
-                <span key={i}>
-                  {part.text}
-                  {part.cite && (
-                    <>
-                      {" "}
-                      <a href={`#chunk-${part.cite}`} className="underline-offset-4 hover:underline">
-                        [{part.cite}]
-                      </a>
-                    </>
-                  )}
-                </span>
-              ))}
-            </p>
-          </div>
-          <p className="text-small text-on-dark-muted">{ask.suggestion}</p>
-        </div>
+        <AskChat />
       </div>
     </section>
   );
