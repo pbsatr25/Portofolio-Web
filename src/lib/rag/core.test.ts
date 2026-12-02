@@ -95,18 +95,23 @@ describe("prompt", () => {
     { source: "B", text: "beta", score: 0.75 },
   ];
 
-  it("maps valid [n] markers to citations and drops invented ones", () => {
+  it("collects valid [n] markers as citations, drops invented ones, and keeps none in the text", () => {
     const { answer, citations } = mapCitations("Built X [2]. Also Y [1] and Z [7]. Again [2].", chunks);
-    expect(answer).toBe("Built X [2]. Also Y [1] and Z. Again [2].");
+    expect(answer).toBe("Built X. Also Y and Z. Again.");
     expect(citations.map((c) => [c.index, c.source, c.score])).toEqual([
       [2, "B", 0.75],
       [1, "A", 0.81],
     ]);
   });
 
-  it("reads grouped markers like [2, 1] and splits them into [2][1]", () => {
+  it("reads grouped markers like [2, 1]", () => {
     const { answer, citations } = mapCitations("Kuliah dan KOMATIK [2, 1]. Hobi [1,7].", chunks);
-    expect(answer).toBe("Kuliah dan KOMATIK [2][1]. Hobi [1].");
+    expect(answer).toBe("Kuliah dan KOMATIK. Hobi.");
     expect(citations.map((c) => c.index)).toEqual([2, 1]);
+  });
+
+  it("strips HTML tags and markdown emphasis the model sometimes adds", () => {
+    const { answer } = mapCitations("Kombinasi <i>logic</i> yang matang, **kopi** dan *ngoding* [1].", chunks);
+    expect(answer).toBe("Kombinasi logic yang matang, kopi dan ngoding.");
   });
 });

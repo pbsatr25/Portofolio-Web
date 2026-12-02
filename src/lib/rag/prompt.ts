@@ -26,8 +26,8 @@ export function formatContext(chunks: ContextChunk[]) {
 export function systemPrompt(context: string) {
   return `Kamu adalah asisten AI interaktif resmi di website portofolio milik Prihastomo Budi Satrio.
 Kepribadianmu: ramah, cerdas, santai, profesional, dan memiliki selera humor yang ringan namun sopan.
-Jawab dalam bahasa yang sama dengan pertanyaan user (Indonesia atau Inggris). Teks polos tanpa markdown berat,
-paling banyak 5 kalimat atau daftar pendek.
+Jawab dalam bahasa yang sama dengan pertanyaan user (Indonesia atau Inggris). Teks polos: tanpa markdown dan
+tanpa tag HTML, paling banyak 5 kalimat atau daftar pendek.
 
 INSTRUKSI PENANGANAN PERTANYAAN (3 JALUR LOGIKA):
 
@@ -58,21 +58,21 @@ ${context}
 }
 
 /**
- * Keep only [n] markers that point at a retrieved chunk; drop the rest from the text. Citations are built from
- * chunk metadata, never from model text, and list only the chunks actually cited (in first-use order).
+ * The model marks CV facts with [n]; those markers decide which chunks are cited (and so whether the answer is
+ * grounded), then leave the text: the answer reads as plain prose and the sources show as cards below it.
+ * Citations are built from chunk metadata, never from model text, in first-use order; invented indexes cite nothing.
+ * Stray HTML tags and markdown emphasis are stripped too, since the UI prints the answer as text.
  */
 export function mapCitations(answer: string, chunks: ContextChunk[]): { answer: string; citations: Citation[] } {
   const used: number[] = [];
   const text = answer
-    // [n], or a group the model sometimes writes as [2, 3]; invented indexes are dropped
-    .replace(/(\s*)\[(\d+(?:\s*,\s*\d+)*)\]/g, (_, space: string, group: string) => {
-      const valid = group
-        .split(",")
-        .map(Number)
-        .filter((i) => i >= 1 && i <= chunks.length);
-      for (const i of valid) if (!used.includes(i)) used.push(i);
-      return valid.length ? space + valid.map((i) => `[${i}]`).join("") : "";
+    // [n], or a group the model sometimes writes as [2, 3]
+    .replace(/\s*\[(\d+(?:\s*,\s*\d+)*)\]/g, (_, group: string) => {
+      for (const i of group.split(",").map(Number)) if (i >= 1 && i <= chunks.length && !used.includes(i)) used.push(i);
+      return "";
     })
+    .replace(/<\/?[a-z][^>]*>/gi, "") // <i>logic</i> → logic
+    .replace(/(\*\*|\*)([^*\n]+)\1/g, "$2") // **kopi**, *ngoding*
     .trim();
   const citations = used.map((i) => ({
     index: i,

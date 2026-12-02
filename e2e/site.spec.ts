@@ -146,7 +146,7 @@ test.describe("Ask my CV", () => {
   test.use({ reducedMotion: "reduce" });
 
   const answer = {
-    answer: "I built the RAG assistant on Gemini [1].",
+    answer: "I built the RAG assistant on Gemini.",
     mode: "grounded",
     citations: [{ index: 1, source: "Head of Software — Antistun", text: "Antistun > Gemini + pgvector", score: 0.82 }],
     retrieved: { total: 26, used: 1, ms: 340 },
@@ -163,8 +163,8 @@ test.describe("Ask my CV", () => {
     await expect(card).toContainText("PIMNAS 39"); // server-rendered sample before any question
     await card.getByLabel("Your question").fill("Apa yang kamu bangun di Antistun?");
     await card.getByRole("button", { name: "Ask" }).click();
-    await expect(card.getByRole("log")).toContainText("I built the RAG assistant on Gemini [1].");
-    await expect(card.locator("#chunk-1")).toContainText("Head of Software — Antistun");
+    await expect(card.getByRole("log")).toHaveText("I built the RAG assistant on Gemini.");
+    await expect(card.getByRole("listitem")).toContainText("Head of Software — Antistun");
     await expect(card).toContainText("Retrieved 1 of 26 chunks in 340 ms");
     expect(sent!.message).toBe("Apa yang kamu bangun di Antistun?");
     await expect(card.getByLabel("Your question")).toBeFocused();

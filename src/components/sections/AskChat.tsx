@@ -1,32 +1,19 @@
 "use client";
 
-import { Fragment, useRef, useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { ask } from "@/content/ask";
 import { buttonClasses } from "@/components/ui/Button";
 import { ArrowIcon } from "@/components/ui/icons";
 import { MAX_HISTORY, MAX_MESSAGE, type ChatError, type ChatResponse, type ChatTurn } from "@/lib/rag/types";
 
 // Ask my CV live card. Starts on the server-rendered sample answer, then talks to POST /api/chat.
-// The answer is plain text: [n] markers become links to the chunk cards, nothing is injected as HTML.
+// The answer is plain text (the server strips [n] markers and any markup); the cited chunks show as cards.
 type State =
   | { kind: "idle" | "done"; res: ChatResponse }
   | { kind: "loading"; res: ChatResponse }
   | { kind: "error"; res: ChatResponse; message: string; retry: boolean };
 
 const sample: ChatResponse = ask.sample;
-
-function Answer({ text }: { text: string }) {
-  return text.split(/(\[\d+\])/).map((part, i) => {
-    const n = /^\[(\d+)\]$/.exec(part)?.[1];
-    return n ? (
-      <a key={i} href={`#chunk-${n}`} className="underline-offset-4 hover:underline">
-        {part}
-      </a>
-    ) : (
-      <Fragment key={i}>{part}</Fragment>
-    );
-  });
-}
 
 export function AskChat() {
   const input = useRef<HTMLInputElement>(null);
@@ -122,11 +109,7 @@ export function AskChat() {
           {res.citations.map((c) => {
             const filled = Math.round(c.score * 10);
             return (
-              <li
-                key={c.index}
-                id={`chunk-${c.index}`}
-                className="flex flex-col gap-3 border border-dark-line bg-dark p-4"
-              >
+              <li key={c.index} className="flex flex-col gap-3 border border-dark-line bg-dark p-4">
                 <div className="flex items-center gap-2">
                   <span aria-hidden className="flex gap-0.5">
                     {Array.from({ length: 10 }, (_, i) => (
@@ -143,9 +126,7 @@ export function AskChat() {
                   </span>
                 </div>
                 <p className="text-small">{c.text}</p>
-                <p className="mt-auto text-small text-on-dark-muted">
-                  [{c.index}] {c.source}
-                </p>
+                <p className="mt-auto text-small text-on-dark-muted">{c.source}</p>
               </li>
             );
           })}
@@ -155,9 +136,7 @@ export function AskChat() {
       <div role="log" aria-live="polite" aria-busy={busy} className={busy ? "opacity-50" : undefined}>
         {/* off-topic and refused answers are labelled in words, not only set apart by colour */}
         {mode && <p className="mb-2 font-pixel text-pixel text-on-dark-muted">{mode}</p>}
-        <p className="text-lead">
-          <Answer text={res.answer} />
-        </p>
+        <p className="text-lead">{res.answer}</p>
       </div>
 
       {state.kind === "error" ? (

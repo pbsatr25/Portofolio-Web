@@ -53,7 +53,7 @@ describe("POST /api/chat", () => {
     expect(res.headers.get("x-robots-tag")).toBe("noindex");
     const body = await res.json();
     expect(body.mode).toBe("grounded");
-    expect(body.answer).toBe("Built it with Next.js [1] and."); // the invented [9] is dropped
+    expect(body.answer).toBe("Built it with Next.js and."); // markers never reach the text; invented [9] cites nothing
     expect(body.citations).toEqual([
       { index: 1, source: "Antistun", text: "Antistun > Next.js, Supabase, Gemini", score: 1 },
     ]);

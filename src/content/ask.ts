@@ -23,7 +23,7 @@ export const ask = {
   sample: {
     question: "What did you build for Antistun?",
     answer:
-      "I led the software team and built the AI assistant: a RAG pipeline on Gemini with pgvector hybrid search in Supabase [1]. Every answer cites WHO or Kemenkes material and passes a faithfulness check, with a fixed template when it fails [2]. We presented it at PIMNAS 39 [3].",
+      "I led the software team and built the AI assistant: a RAG pipeline on Gemini with pgvector hybrid search in Supabase. Every answer cites WHO or Kemenkes material and passes a faithfulness check, with a fixed template when it fails. We presented it at PIMNAS 39.",
     mode: "grounded" as const,
     retrieved: { used: 3, total: 26, ms: 212 },
     citations: [
