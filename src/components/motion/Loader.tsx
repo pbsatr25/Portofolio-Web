@@ -58,11 +58,11 @@ export function Loader() {
             </div>
             <Image
               data-loader-portrait
-              src="/media/portrait-dither.png"
+              src="/media/avatar-profile.jpg"
               alt=""
-              width={372}
-              height={663}
-              className="absolute inset-0 size-full object-cover object-[50%_10%] opacity-0"
+              width={681}
+              height={681}
+              className="absolute inset-0 size-full object-cover opacity-0"
             />
           </div>
         </div>
@@ -71,13 +71,7 @@ export function Loader() {
           className="absolute top-1/2 left-1/2 flex w-max -translate-1/2 flex-col gap-3 opacity-0 xl:flex-row xl:gap-6"
         >
           <div className={`${tile} p-0`}>
-            <Image
-              src="/media/portrait-dither.png"
-              alt=""
-              width={372}
-              height={663}
-              className="size-full object-cover object-[50%_10%]"
-            />
+            <Image src="/media/avatar-profile.jpg" alt="" width={681} height={681} className="size-full object-cover" />
           </div>
           <div
             className={`${tileSize} flex items-center justify-center bg-accent font-pixel text-pixel text-on-accent xl:text-pixel-lg`}

@@ -6,6 +6,8 @@ vi.mock("@/content/generated/rag-index.json", () => ({
   default: {
     model: "gemini-embedding-001",
     dim: 768,
+    // identity-like projection: dim k of the plot = vector axis k
+    projection: { mean: axis(-1), axes: [axis(0), axis(1), axis(2)], lo: [0, 0, 0], span: [1, 1, 1] },
     chunks: [
       { id: "antistun", source: "Antistun", text: "Antistun > Next.js, Supabase, Gemini", vector: axis(0) },
       { id: "hobi", source: "Hobi", text: "Hobi > musik dan film", vector: axis(1) },
@@ -55,9 +57,10 @@ describe("POST /api/chat", () => {
     expect(body.mode).toBe("grounded");
     expect(body.answer).toBe("Built it with Next.js and."); // markers never reach the text; invented [9] cites nothing
     expect(body.citations).toEqual([
-      { index: 1, source: "Antistun", text: "Antistun > Next.js, Supabase, Gemini", score: 1 },
+      { index: 1, id: "antistun", source: "Antistun", text: "Antistun > Next.js, Supabase, Gemini", score: 1 },
     ]);
     expect(body.retrieved).toMatchObject({ total: 2, used: 1 });
+    expect(body.query).toEqual([1, 0, 0]); // the question's place in the plot, same projection as the chunks
     // the key goes in a header, never in the URL
     expect(fetchMock.mock.calls.every(([u]) => !String(u).includes("test-key"))).toBe(true);
   });

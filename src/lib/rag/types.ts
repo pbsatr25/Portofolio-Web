@@ -10,7 +10,8 @@ export type ChatRequest = {
 };
 
 export type Citation = {
-  index: number; // the [n] marker in the answer
+  index: number; // the [n] marker the model used (stripped from the answer text)
+  id: string; // chunk id, matches src/content/generated/rag-plot.json
   source: string; // e.g. "Pengalaman · Head of Software — PKM-KC UGM "Antistun""
   text: string; // chunk text, trimmed for display
   score: number; // cosine similarity, 2 decimals
@@ -24,6 +25,7 @@ export type ChatResponse = {
   mode: AnswerMode;
   citations: Citation[]; // only chunks the answer actually cites
   retrieved: { total: number; used: number; ms: number };
+  query?: [number, number, number]; // the question's position in the plot (absent when refused before embedding)
 };
 
 export type ChatError = { error: string; retryAfter?: number };

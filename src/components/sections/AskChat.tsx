@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { ASK_RESULT } from "@/components/canvas/AskPlot";
 import { ask } from "@/content/ask";
 import { buttonClasses } from "@/components/ui/Button";
 import { ArrowIcon } from "@/components/ui/icons";
@@ -22,6 +23,8 @@ export function AskChat() {
   const [history, setHistory] = useState<ChatTurn[]>([]);
   const [state, setState] = useState<State>({ kind: "idle", res: sample });
   const busy = state.kind === "loading";
+  // the plot in the other column lights up whatever answer is on screen
+  useEffect(() => void dispatchEvent(new CustomEvent(ASK_RESULT, { detail: state.res })), [state.res]);
 
   async function send(message: string) {
     abort.current?.abort();

@@ -148,7 +148,9 @@ test.describe("Ask my CV", () => {
   const answer = {
     answer: "I built the RAG assistant on Gemini.",
     mode: "grounded",
-    citations: [{ index: 1, source: "Head of Software — Antistun", text: "Antistun > Gemini + pgvector", score: 0.82 }],
+    citations: [
+      { index: 1, id: "x", source: "Head of Software — Antistun", text: "Antistun > Gemini + pgvector", score: 0.82 },
+    ],
     retrieved: { total: 26, used: 1, ms: 340 },
   };
 

@@ -29,18 +29,21 @@ export const ask = {
     citations: [
       {
         index: 1,
+        id: "pengalaman-akademik-proyek-teknis-ai-head-of-software-head-of-multimedia-pkm-kc-ugm-antistun-januari-november-2026",
         source: "CV / Antistun",
         score: 0.84,
         text: "Built a RAG assistant on Gemini with pgvector hybrid search in Supabase.",
       },
       {
         index: 2,
-        source: "CV / Antistun",
+        id: "tanya-jawab-singkat-faq-q-apa-saja-proyek-ai-dan-software-engineering-unggulan-yang-pernah-dibuat-prihastomo",
+        source: "CV / Projects",
         score: 0.79,
         text: "Safety layers: question classification, WHO and Kemenkes citations, faithfulness check, template fallback.",
       },
       {
         index: 3,
+        id: "penghargaan-kompetisi-sertifikasi",
         source: "CV / Awards",
         score: 0.71,
         text: "Presented the project at PIMNAS 39, the national student science week.",

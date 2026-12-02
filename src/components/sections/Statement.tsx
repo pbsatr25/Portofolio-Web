@@ -35,11 +35,11 @@ export function Statement() {
                   *(
                   <span data-face className="relative inline-block h-[0.8125em] w-[0.875em] overflow-hidden bg-dark">
                     <Image
-                      src="/media/portrait-dither.png"
+                      src="/media/avatar-profile.jpg"
                       alt=""
-                      width={372}
-                      height={663}
-                      className="absolute top-[-0.11em] left-[-0.94em] w-[2.33em] max-w-none"
+                      width={681}
+                      height={681}
+                      className="absolute top-[-0.4em] left-[-0.61em] w-[1.8em] max-w-none"
                     />
                   </span>
                   )

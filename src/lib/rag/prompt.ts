@@ -13,7 +13,7 @@ export const REPLIES = {
     "Maaf, saya tidak dapat menanggapi pertanyaan tersebut. Yuk, kita ngobrol seputar proyek teknologi, desain UI/UX, atau pengalaman Prihastomo saja!",
 };
 
-export type ContextChunk = { source: string; text: string; score: number };
+export type ContextChunk = { id: string; source: string; text: string; score: number };
 
 /** Chunks wrapped in delimiters and numbered; the model treats them as data and cites them as [n]. */
 export function formatContext(chunks: ContextChunk[]) {
@@ -76,6 +76,7 @@ export function mapCitations(answer: string, chunks: ContextChunk[]): { answer: 
     .trim();
   const citations = used.map((i) => ({
     index: i,
+    id: chunks[i - 1].id,
     source: chunks[i - 1].source,
     text: chunks[i - 1].text.length > 240 ? `${chunks[i - 1].text.slice(0, 237)}…` : chunks[i - 1].text,
     score: Math.round(chunks[i - 1].score * 100) / 100,

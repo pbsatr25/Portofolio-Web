@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { ask } from "@/content/ask";
 import { AskChat } from "./AskChat";
+import { AskPlot } from "@/components/canvas/AskPlot";
 import { PixelDivider } from "@/components/motion/PixelDivider";
 
 // Plot labels over the exported plot (437 × 360 crop), as % of that box.
@@ -14,7 +15,7 @@ const plotLabels = [
   { t: "3", x: 46.9, y: 68.3 },
 ];
 
-// Left column is static; the live card (AskChat) talks to POST /api/chat and starts on a server-rendered sample.
+// Left column: the plot (static SVG + alt, covered by the live canvas once drawn). The live card (AskChat) talks to POST /api/chat and starts on a server-rendered sample.
 export function AskMyCV() {
   return (
     <section data-stack data-ground="light" id="ask" aria-labelledby="ask-title" className="relative bg-bg">
@@ -45,6 +46,7 @@ export function AskMyCV() {
                 </span>
               ))}
             </div>
+            <AskPlot />
           </figure>
         </div>
 
