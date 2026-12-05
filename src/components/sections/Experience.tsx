@@ -2,6 +2,8 @@ import { experience } from "@/content/experience";
 import { cvHref } from "@/content/profile";
 import { Button } from "@/components/ui/Button";
 import { PixelDivider } from "@/components/motion/PixelDivider";
+import { OrgBadge } from "@/components/ui/OrgBadge";
+import { ExperienceDialog } from "./ExperienceDialog";
 
 const tilt = ["rotate-[1.5deg]", "-rotate-1", "rotate-[0.5deg]", "rotate-[-1.5deg]"];
 
@@ -28,7 +30,7 @@ export function Experience() {
           <p className="max-w-170 text-lead text-ink-muted">{experience.description}</p>
         </div>
 
-        {/* Mobile: native horizontal track (next folder peeks). Desktop: three folders in a row. */}
+        {/* Mobile: native horizontal track (next folder peeks), no scroll-jacking. Desktop: three folders in a row. */}
         {/* tabIndex: keyboard users can scroll the track with arrow keys (axe scrollable-region-focusable). */}
         <div
           data-exp-track
@@ -55,12 +57,28 @@ export function Experience() {
                 {y.items.map((item, i) => (
                   <li
                     data-file
-                    key={item.role + item.org}
-                    className={`flex h-55 flex-col gap-1.5 border border-line bg-on-dark px-5 pt-3.5 pb-4 ${tilt[i % tilt.length]} ${i > 0 ? "-mt-24 xl:-mt-28" : ""}`}
+                    key={item.id}
+                    className={`h-55 ${tilt[i % tilt.length]} ${i > 0 ? "-mt-24 xl:-mt-28" : ""}`}
                   >
-                    <p className="font-pixel text-pixel">{item.when}</p>
-                    <p className="text-lead">{item.role}</p>
-                    <p className="text-body text-ink-muted">{item.org}</p>
+                    {/* Opens the detail popup (ExperienceDialog); without JS it is a plain link to the same text on /cv. */}
+                    <a
+                      href={`/cv#${item.id}`}
+                      data-exp-open={item.id}
+                      aria-haspopup="dialog"
+                      className="flex size-full flex-col gap-1.5 border border-line bg-on-dark px-5 pt-3.5 pb-4"
+                    >
+                      <span className="flex items-center justify-between gap-4">
+                        <span className="font-pixel text-pixel">{item.when}</span>
+                        <OrgBadge name={item.org} logo={item.logo} />
+                      </span>
+                      <span className="text-lead">
+                        {/* marker: CSS draws a white-on-accent copy (attr, not DOM text, so the role reads once) */}
+                        <span data-marker={item.role} className="relative -mx-1.5 px-1.5">
+                          {item.role}
+                        </span>
+                      </span>
+                      <span className="text-body text-ink-muted">{item.org}</span>
+                    </a>
                   </li>
                 ))}
               </ol>
@@ -80,6 +98,7 @@ export function Experience() {
           ))}
         </div>
 
+        <ExperienceDialog />
         <Button variant="ghost" href={cvHref} className="self-start xl:hidden">
           {experience.cta}
         </Button>

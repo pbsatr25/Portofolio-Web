@@ -3,6 +3,7 @@ import { contact, cvHref, profile } from "@/content/profile";
 import { seededRandom } from "@/lib/random";
 import { Button } from "@/components/ui/Button";
 import { PixelDivider } from "@/components/motion/PixelDivider";
+import { ContactForm } from "./ContactForm";
 
 // Pixel band under the links (Figma "Pixel band"): 40 px cells, denser at the bottom, a few Cobalt.
 function PixelBand() {
@@ -74,6 +75,13 @@ export function Contact() {
           <Button variant="ghost" href={cvHref}>
             Download CV
           </Button>
+        </div>
+        <div className="grid gap-8 pt-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] xl:gap-12 xl:pt-16">
+          <div className="flex flex-col gap-4">
+            <h3 className="text-heading font-medium">{contact.form.title}</h3>
+            <p className="text-body text-on-dark-muted">{contact.form.description}</p>
+          </div>
+          <ContactForm />
         </div>
         <PixelBand />
       </div>

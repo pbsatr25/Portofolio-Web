@@ -55,11 +55,21 @@ export default function CvPage() {
             <h3 className="font-pixel text-pixel-lg sm:w-40 sm:shrink-0">{y.year}</h3>
             <ul className="flex flex-1 flex-col gap-4">
               {y.items.map((item) => (
-                <li key={item.role + item.org}>
-                  <p className="text-lead">{item.role}</p>
-                  <p className="text-body text-ink-muted">
-                    {item.org} · {item.when}
-                  </p>
+                <li key={item.id} id={item.id} className="flex scroll-mt-24 flex-col gap-2">
+                  <div>
+                    <p className="text-lead">{item.role}</p>
+                    <p className="text-body text-ink-muted">
+                      {item.org} · {item.when}
+                    </p>
+                  </div>
+                  {item.summary && <p className="max-w-3xl text-body">{item.summary}</p>}
+                  {item.did && (
+                    <ul className="flex max-w-3xl list-disc flex-col gap-1 pl-5 text-body">
+                      {item.did.map((line) => (
+                        <li key={line}>{line}</li>
+                      ))}
+                    </ul>
+                  )}
                 </li>
               ))}
             </ul>

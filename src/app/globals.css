@@ -68,8 +68,104 @@ html:has(dialog[open]) {
   opacity: 0.6;
 }
 
+/* Work envelope stack (desktop with a mouse): an untidy pile. Each card sits a little turned and shifted (--tilt,
+   --dx from Work.tsx) with its body under the next card, so only the tab strips show. One card is open: the hovered
+   one, else the one holding keyboard focus, else the front (last). The open card straightens and shows its body;
+   every card in front of it slides down one body height, so the deck keeps its height. Hidden bodies are clipped
+   (a turned card would otherwise let a corner peek out, and clipped areas take no hover). transform + clip-path. */
+[data-envelopes] {
+  --envelope-body: 32rem;
+}
+@media (hover: hover) and (pointer: fine) and (min-width: 80rem) {
+  [data-envelopes] {
+    row-gap: 0;
+  }
+  [data-envelopes] > li {
+    rotate: var(--tilt);
+    translate: var(--dx) 0;
+    transition:
+      translate 0.42s var(--ease-expo-out),
+      rotate 0.42s var(--ease-expo-out);
+  }
+  [data-envelopes] > li:not(:last-child) {
+    margin-bottom: calc(-1 * var(--envelope-body));
+  }
+  [data-envelope-body] {
+    clip-path: inset(0 0 100% 0);
+    transition: clip-path 0.42s var(--ease-expo-out);
+  }
+  [data-envelopes] > li:hover,
+  [data-envelopes]:not(:has(> li:hover)) > li:focus-within,
+  [data-envelopes]:not(:has(> li:hover, > li:focus-within)) > li:last-child {
+    rotate: 0deg;
+  }
+  [data-envelopes] > li:hover [data-envelope-body],
+  [data-envelopes]:not(:has(> li:hover)) > li:focus-within [data-envelope-body],
+  [data-envelopes]:not(:has(> li:hover, > li:focus-within)) > li:last-child [data-envelope-body] {
+    clip-path: inset(0);
+  }
+  [data-envelopes] > li:hover ~ li,
+  [data-envelopes]:not(:has(> li:hover)) > li:focus-within ~ li {
+    translate: var(--dx) var(--envelope-body);
+  }
+  /* the envelope you point at: an accent edge runs along its top, and a marker wipes across its title */
+  [data-envelope-bar] {
+    transition: transform 0.42s var(--ease-expo-out);
+  }
+  :is([data-envelopes] > li:hover, [data-envelopes]:not(:has(> li:hover)) > li:focus-within) [data-marker]::after {
+    clip-path: inset(0);
+  }
+  :is([data-envelopes] > li:hover, [data-envelopes]:not(:has(> li:hover)) > li:focus-within) [data-envelope-bar] {
+    transform: scaleX(1);
+  }
+}
+/* Awards filter: radio chips (Awards.tsx), no JS. Picking a kind hides the rows of every other kind. */
+[data-awards]:has([value="competition"]:checked) [data-kind]:not([data-kind="competition"]),
+[data-awards]:has([value="hackathon"]:checked) [data-kind]:not([data-kind="hackathon"]),
+[data-awards]:has([value="course"]:checked) [data-kind]:not([data-kind="course"]),
+[data-awards]:has([value="certification"]:checked) [data-kind]:not([data-kind="certification"]) {
+  display: none;
+}
+
+/* Marker highlight (Work titles, Experience roles): a white-on-accent copy of the text wipes in from the left.
+   Experience files lift out of their folder like paper and straighten. Mouse only; touch taps open the file. */
+@media (hover: hover) and (pointer: fine) {
+  [data-marker]::after {
+    content: attr(data-marker) / "";
+    position: absolute;
+    inset: 0;
+    padding-inline: inherit;
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    clip-path: inset(0 100% 0 0);
+    transition: clip-path 0.42s var(--ease-expo-out) 0.08s;
+  }
+  [data-file] {
+    transition:
+      translate 0.42s var(--ease-expo-out),
+      rotate 0.42s var(--ease-expo-out);
+  }
+  [data-file]:is(:hover, :focus-within) {
+    translate: 0 -1.5rem;
+    rotate: 0deg;
+  }
+  [data-file]:is(:hover, :focus-within) [data-marker]::after {
+    clip-path: inset(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-envelopes] > li,
+  [data-envelope-body],
+  [data-marker]::after,
+  [data-envelope-bar],
+  [data-file] {
+    transition: none;
+  }
+}
+
 /* Prompt Defender popup: the page blacks out (300 ms), then the game grows from the centre. */
-.game-dialog::backdrop {
+.game-dialog::backdrop,
+.exp-dialog::backdrop {
   background: color-mix(in srgb, var(--color-dark) 94%, transparent);
   animation: game-fade 0.3s both;
 }
@@ -87,8 +183,19 @@ html:has(dialog[open]) {
     transform: scale(0.6);
   }
 }
+/* Experience popup: the page blacks out while the panel rises into place. */
+.exp-dialog[open] {
+  animation: exp-in 0.42s var(--ease-expo-out) both;
+}
+@keyframes exp-in {
+  from {
+    opacity: 0;
+    transform: translateY(2rem);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
-  .game-dialog[open] {
+  .game-dialog[open],
+  .exp-dialog[open] {
     animation: game-fade 0.2s both;
   }
 }

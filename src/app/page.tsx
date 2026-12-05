@@ -7,6 +7,7 @@ import { Statement } from "@/components/sections/Statement";
 import { AskMyCV } from "@/components/sections/Ask";
 import { PromptDefender } from "@/components/sections/Play";
 import { Work } from "@/components/sections/Work";
+import { Awards } from "@/components/sections/Awards";
 import { Experience } from "@/components/sections/Experience";
 import { Contact, Footer } from "@/components/sections/Contact";
 import { Loader } from "@/components/motion/Loader";
@@ -29,6 +30,7 @@ export default function Home() {
         <AskMyCV />
         <PromptDefender />
         <Work />
+        <Awards />
         <Experience />
         <Contact />
       </main>

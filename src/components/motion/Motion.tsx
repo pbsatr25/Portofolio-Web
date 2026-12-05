@@ -223,44 +223,25 @@ export function Motion() {
     const askCard = document.querySelector("[data-ask-card]");
     if (askCard) gsap.from(askCard, { y: 60, autoAlpha: 0, duration: 0.6, scrollTrigger: once(askCard) });
 
-    // ── Experience ───────────────────────────────────────────────
+    // ── Work: envelopes slide onto the pile one by one, alternating left and right, back first ─
+    // Plays on its own once the section is in view (not scrubbed). On the <article>, not the <li>: the li's
+    // transform belongs to the CSS hover stack. The section clips x, so off-screen cards add no scrollbar.
+    const envelopes = $("#work [data-envelope]");
+    if (envelopes.length)
+      gsap.from(envelopes, {
+        x: (i) => (i % 2 ? 1 : -1) * innerWidth,
+        rotation: (i) => (i % 2 ? 6 : -6),
+        // power3.out, not the default expo.out: expo covers 90% of a screen width in ~0.2 s and reads as a snap
+        ease: "power3.out",
+        duration: 0.9,
+        stagger: 0.2,
+        scrollTrigger: once(document.querySelector("#work")!, "top 35%"),
+      });
+
+    // ── Pixel dividers ───────────────────────────────────────────
     const mm = gsap.matchMedia();
     mm.add("(min-width: 1280px)", () => dividers(".divider-desktop"));
     mm.add("(max-width: 1279px)", () => dividers(".divider-mobile"));
-    const track = document.querySelector<HTMLElement>("[data-exp-track]");
-    if (track) {
-      mm.add("(min-width: 1280px)", () => {
-        // Folders slide up, flaps tip forward, files rise out (scrubbed with the scroll).
-        const tl = gsap.timeline({ scrollTrigger: { trigger: track, start: "top 85%", end: "top 25%", scrub: true } });
-        tl.from($("[data-folder]", track), { y: 160, stagger: 0.1, ease: "none" })
-          .from($("[data-file]", track), { y: 120, autoAlpha: 0, stagger: 0.03, ease: "none" }, 0.1)
-          .fromTo(
-            $("[data-flap]", track),
-            { rotateX: 0 },
-            { rotateX: -10, transformPerspective: 1200, transformOrigin: "50% 100%", ease: "none" },
-            0.3,
-          );
-      });
-      mm.add("(max-width: 1279px)", () => {
-        // Native horizontal track becomes a pinned, scroll-driven shelf.
-        gsap.set(track, { overflowX: "visible" });
-        const distance = () => track.scrollWidth - track.clientWidth;
-        // Move the folders, not the pinned track itself (pin owns the track's transform).
-        gsap.to($("[data-folder]", track), {
-          x: () => -distance(),
-          ease: "none",
-          scrollTrigger: {
-            trigger: track,
-            start: "center center",
-            end: () => `+=${distance()}`,
-            pin: true,
-            pinSpacing: true, // parent is flex, where GSAP defaults this to false
-            scrub: true,
-            invalidateOnRefresh: true,
-          },
-        });
-      });
-    }
 
     // ── Contact: SAY HELLO rises letter by letter, pixel band slides in ──
     const hello = document.querySelector("[data-hello]");
@@ -275,7 +256,9 @@ export function Motion() {
 
     // ── Text: headings and paragraphs rise line by line from a mask; pixel labels scramble in ──
     // [data-ask-card] is React-owned live text: SplitText rewrites the DOM and would break re-renders.
-    const skip = "[data-statement], [data-hello], [data-marquee], dialog, [data-loader], [data-ask-card]";
+    // [data-envelope]: Work cards fall in 3D as a whole; lines measured mid-fall split one word per line.
+    const skip =
+      "[data-statement], [data-hello], [data-marquee], dialog, [data-loader], [data-ask-card], [data-envelope]";
     for (const el of $("main h2, main h3, main p.text-lead, main p.text-body, main dd")) {
       if (el.closest(skip)) continue;
       SplitText.create(el, {

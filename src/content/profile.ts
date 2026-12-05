@@ -82,4 +82,27 @@ export const contact = {
   title: "SAY HELLO",
   footerLeft: "Prihastomo Budi Satrio, 2026",
   footerRight: "Built with Next.js, Three.js and GSAP",
+  form: {
+    title: "Or write it here",
+    description: `Tell me what you are hiring for or building. The message goes straight to ${profile.email}, and I answer from there.`,
+    name: { label: "Your name", placeholder: "Ayu from Acme", error: "Add your name so I know who is writing." },
+    email: { label: "Your email", placeholder: "ayu@company.com", error: "Enter an email like name@company.com." },
+    topic: {
+      label: "What is it about?",
+      options: ["Full-time role", "Internship", "Freelance project", "Collaboration", "Just saying hi"],
+    },
+    message: {
+      label: "Message",
+      placeholder:
+        "Hi Prihastomo, we are building a RAG assistant for our support team and would like to talk about an AI engineer role…",
+      error: "Write a little more, at least 10 characters.",
+    },
+    note: "All three fields are required. Your email is only used to reply.",
+    submit: "Send message",
+    sending: "Sending…",
+    sent: "Message sent. I will reply to your email soon.",
+    failed: `The message did not go through. Try again, or email ${profile.email}.`,
+    limited: `Too many messages from this connection. Try again later, or email ${profile.email}.`,
+    notLive: `The form is not connected yet. Email ${profile.email} instead.`,
+  },
 };

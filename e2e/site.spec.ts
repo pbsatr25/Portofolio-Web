@@ -28,13 +28,21 @@ test.describe("without JavaScript", () => {
       "Prompt",
       "Read the case study",
       "Head of Software",
+      "Awards & certificates",
       "SAY HELLO",
     ]) {
       await expect(page.getByText(text).first()).toBeAttached();
     }
     for (const slug of ["antistun", "shardfall", "iku-chatbot", "egolek"]) {
-      await expect(page.locator(`a[href="/work/${slug}"]`)).toBeAttached();
+      await expect(page.locator(`a[href="/work/${slug}"]`).first()).toBeAttached();
     }
+  });
+
+  test("experience files lead to their details on /cv", async ({ page }) => {
+    await page.goto("/");
+    await page.locator('[data-exp-open="antistun"]').click({ position: { x: 24, y: 16 } }); // lower part sits under the next file
+    await expect(page).toHaveURL(/\/cv#antistun$/);
+    await expect(page.locator("#antistun")).toContainText("Presented the project at PIMNAS 39.");
   });
 });
 
@@ -46,7 +54,7 @@ test("reduced motion: page renders all sections", async ({ browser }) => {
   const context = await browser.newContext({ reducedMotion: "reduce" });
   const page = await context.newPage();
   await page.goto("/");
-  await expect(page.locator("main > section")).toHaveCount(8);
+  await expect(page.locator("main > section")).toHaveCount(9);
   await context.close();
 });
 
@@ -64,7 +72,8 @@ test.describe("with motion (regular browser UA, so the motion gate is on)", () =
     await expect(page.locator("[data-loader]")).toBeHidden({ timeout: 7000 });
     await expect(page.locator("h1")).toBeVisible();
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-    await expect(page.locator("#contact-title")).toBeInViewport({ timeout: 10000 });
+    // the bottom of the page is reachable (Contact is taller than a screen since the form, so check the footer)
+    await expect(page.locator("footer")).toBeInViewport({ timeout: 10000 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
     expect(errors).toEqual([]);
   });
@@ -138,6 +147,59 @@ test.describe("game", () => {
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
     await expect(play).toBeFocused();
+  });
+});
+
+test.describe("Experience", () => {
+  test.use({ reducedMotion: "reduce" });
+
+  test("a file opens its details, Next swaps them, Esc closes back on the file", async ({ page }) => {
+    await page.goto("/#experience");
+    const file = page.locator('[data-exp-open="antistun"]');
+    await file.click({ position: { x: 24, y: 16 } }); // lower part sits under the next file
+    const dialog = page.getByRole("dialog", { name: "Head of Software" });
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toContainText("Presented the project at PIMNAS 39.");
+    await dialog.getByRole("button", { name: /^Next/ }).click();
+    await expect(page.getByRole("dialog", { name: "Developer & Project Manager" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.locator("dialog[open]")).toHaveCount(0);
+    await expect(file).toBeFocused();
+  });
+});
+
+test("awards filter hides the other kinds, without JavaScript", async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto("/#awards");
+  const rows = page.locator("#awards [data-kind]");
+  const total = await rows.count();
+  await page.locator("#awards label", { hasText: "Courses" }).click();
+  await expect(rows.filter({ visible: true })).toHaveCount(2);
+  await page.locator("#awards label", { hasText: "All" }).click();
+  await expect(rows.filter({ visible: true })).toHaveCount(total);
+  await context.close();
+});
+
+test.describe("Contact form", () => {
+  test.use({ reducedMotion: "reduce" });
+
+  // Only the incomplete path: a valid send would email for real when RESEND_API_KEY is set.
+  test("an incomplete form points at what to fix, and Send stays under the finger", async ({ page }) => {
+    await page.goto("/#contact");
+    const form = page.locator("#contact form");
+    const send = form.getByRole("button", { name: "Send message" });
+    const top = () => send.evaluate((e) => Math.round(e.getBoundingClientRect().top + scrollY));
+    await form.getByLabel("Your email").fill("ayu@");
+    const before = await top();
+    await send.click(); // the email blur fires on this tap; its error must not move the button
+    await expect(form.getByLabel("Your name")).toBeFocused();
+    await expect(page.locator("#contact-name-error")).toHaveText("Add your name so I know who is writing.");
+    await expect(page.locator("#contact-email-error")).toHaveText("Enter an email like name@company.com.");
+    await expect(form.getByLabel("Your name")).toHaveAttribute("aria-invalid", "true");
+    expect(await top()).toBe(before);
+    await form.getByLabel("Your name").pressSequentially("A");
+    await expect(page.locator("#contact-name-error")).toBeEmpty(); // cleared on the first keystroke
   });
 });
 
