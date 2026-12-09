@@ -108,11 +108,19 @@ export function AskChat() {
       <p className="text-small text-on-dark-muted">{busy ? ask.searching : ask.status(res.retrieved)}</p>
 
       {res.citations.length > 0 && (
-        <ol className="grid gap-4 md:grid-cols-3">
+        // phones: one row that scrolls sideways, card by card; focusable so the keyboard can scroll it too
+        <ol
+          tabIndex={0}
+          aria-label={ask.sources}
+          className="-mx-5 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 pb-2 md:mx-0 md:grid md:grid-cols-3 md:gap-4 md:overflow-visible md:px-0 md:pb-0"
+        >
           {res.citations.map((c) => {
             const filled = Math.round(c.score * 10);
             return (
-              <li key={c.index} className="flex flex-col gap-3 border border-dark-line bg-dark p-4">
+              <li
+                key={c.index}
+                className="relative flex w-[80%] shrink-0 snap-start flex-col gap-3 border border-dark-line bg-dark p-4 md:w-auto"
+              >
                 <div className="flex items-center gap-2">
                   <span aria-hidden className="flex gap-0.5">
                     {Array.from({ length: 10 }, (_, i) => (

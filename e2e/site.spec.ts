@@ -33,9 +33,17 @@ test.describe("without JavaScript", () => {
     ]) {
       await expect(page.getByText(text).first()).toBeAttached();
     }
-    for (const slug of ["antistun", "shardfall", "iku-chatbot", "egolek"]) {
+    for (const slug of ["antistun", "shardfall", "rdk-1447h", "iku-chatbot", "nusaplan", "berbagi-bites", "sia-ugn"]) {
       await expect(page.locator(`a[href="/work/${slug}"]`).first()).toBeAttached();
     }
+  });
+
+  test("keychain charms are links to their sections", async ({ page }) => {
+    await page.goto("/");
+    const keychain = page.locator("[data-keychain]");
+    await expect(keychain.getByRole("img")).toHaveAttribute("alt", /keychain/);
+    await expect(keychain.getByRole("link", { name: "About me" })).toHaveAttribute("href", "/#about");
+    await expect(keychain.getByRole("link", { name: "Work" })).toHaveAttribute("href", "/#work");
   });
 
   test("experience files lead to their details on /cv", async ({ page }) => {
@@ -44,11 +52,67 @@ test.describe("without JavaScript", () => {
     await expect(page).toHaveURL(/\/cv#antistun$/);
     await expect(page.locator("#antistun")).toContainText("Presented the project at PIMNAS 39.");
   });
+
+  test("a case study lists what I built", async ({ page }) => {
+    await page.goto("/work/sia-ugn");
+    await expect(page.getByRole("heading", { name: "What I built" })).toBeVisible();
+    await expect(page.getByText("Course registration (KRS)")).toBeVisible();
+    // the same showcase as the Work card: video with its poster, or the mockup image
+    await expect(page.locator('video[src="/work/sia-ugn/showcase.mp4"]')).toHaveAttribute("poster", /sia-ugn/);
+    await page.goto("/work/nusaplan");
+    await expect(page.getByRole("img", { name: /NusaPlan landing page/ })).toBeVisible();
+  });
+
+  test("a case study links back to work and out to the live site", async ({ page }) => {
+    await page.goto("/work/antistun");
+    await expect(page.getByRole("link", { name: "Back to work" })).toHaveAttribute("href", "/#work");
+    const live = page.getByRole("link", { name: /Visit live site/ });
+    await expect(live).toHaveAttribute("href", "https://website-antistun.vercel.app/");
+    await expect(live).toHaveAttribute("target", "_blank");
+    // no repo given for Antistun, so no dead button
+    await expect(page.getByRole("link", { name: /View source code/ })).toHaveCount(0);
+  });
+
+  test("the page is no wider than the screen", async ({ page }) => {
+    await page.goto("/");
+    // clientWidth, not innerWidth: a phone widens innerWidth to the overflow and zooms the whole page out
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(
+      0,
+    );
+  });
 });
 
 test("unknown case study returns a real 404", async ({ request }) => {
   expect((await request.get("/work/nope")).status()).toBe(404);
 });
+
+for (const height of [900, 960]) {
+  test(`hero pixels stay clear of the wordmark and the name (height ${height})`, async ({ page }) => {
+    await page.setViewportSize({ width: page.viewportSize()!.width, height });
+    await page.emulateMedia({ reducedMotion: "reduce" }); // the resting layout, not the intro's rising lines
+    await page.goto("/");
+    const hits = await page.evaluate(async () => {
+      await document.fonts.ready; // measured in the real fonts, as seen
+      const hero = document.querySelector("[data-intro-root]")!;
+      // width of the text itself, height of its line box (the inline box of a 300 px wordmark runs far past the glyphs)
+      const text = [...hero.querySelectorAll("[data-line], h1 span")].map((e) => {
+        const range = document.createRange();
+        range.selectNodeContents(e);
+        const { left, right } = range.getBoundingClientRect();
+        const { top, bottom } = e.getBoundingClientRect();
+        return { left, right, top, bottom };
+      });
+      return [...hero.querySelectorAll<HTMLElement>("[data-float]")]
+        .filter((p) => p.checkVisibility())
+        .filter((p) => {
+          const a = p.getBoundingClientRect();
+          return text.some((t) => a.left < t.right && a.right > t.left && a.top < t.bottom && a.bottom > t.top);
+        })
+        .map((p) => p.getAttribute("style"));
+    });
+    expect(hits).toEqual([]);
+  });
+}
 
 test("reduced motion: page renders all sections", async ({ browser }) => {
   const context = await browser.newContext({ reducedMotion: "reduce" });
@@ -74,7 +138,9 @@ test.describe("with motion (regular browser UA, so the motion gate is on)", () =
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
     // the bottom of the page is reachable (Contact is taller than a screen since the form, so check the footer)
     await expect(page.locator("footer")).toBeInViewport({ timeout: 10000 });
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(
+      0,
+    );
     expect(errors).toEqual([]);
   });
 
@@ -118,11 +184,44 @@ test.describe("with motion (regular browser UA, so the motion gate is on)", () =
     await expect.poll(() => page.evaluate(() => scrollY)).toBeLessThan(y - 1000);
   });
 
+  test("tapping the photo charm of the 3D keychain scrolls to About", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator("[data-loader]")).toBeHidden({ timeout: 9000 });
+    await expect(page.locator("[data-keychain] canvas")).toBeAttached({ timeout: 15000 });
+    const box = (await page.locator("[data-keychain]").getByRole("link", { name: "About me" }).boundingBox())!;
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2); // the link is under the canvas
+    await expect
+      .poll(() => page.evaluate(() => Math.round(document.querySelector("#about")!.getBoundingClientRect().top)))
+      .toBe(0);
+  });
+
   test("loader shows once per session", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator("[data-loader]")).toBeHidden({ timeout: 7000 });
     await page.reload();
     await expect(page.locator("html")).not.toHaveClass(/loading/);
+  });
+
+  test("work showcase plays on its own, a click pauses it, a closed card's video stays unloaded", async ({
+    page,
+    isMobile,
+  }) => {
+    // headless Chromium draws this page at a few frames per second (software WebGL), with or without the video,
+    // so every step here waits on slow frames
+    test.slow();
+    await page.goto("/");
+    await expect(page.locator("[data-loader]")).toBeHidden({ timeout: 9000 });
+    const front = page.locator('video[src*="antistun"]');
+    // instant, not the page's smooth scroll, so the stacked sections do not move under the pointer
+    await front.evaluate((v) => v.scrollIntoView({ block: "center", behavior: "instant" }));
+    await expect.poll(() => front.evaluate((v: HTMLVideoElement) => !v.paused), { timeout: 15000 }).toBe(true);
+    await expect(front).not.toHaveAttribute("controls");
+    await front.click();
+    await expect.poll(() => front.evaluate((v: HTMLVideoElement) => v.paused), { timeout: 15000 }).toBe(true);
+    // desktop stack: the IKU card is closed (only its tab shows), so its video is never fetched
+    if (!isMobile) {
+      expect(await page.locator('video[src*="iku"]').evaluate((v: HTMLVideoElement) => v.readyState)).toBe(0);
+    }
   });
 });
 
@@ -155,16 +254,40 @@ test.describe("Experience", () => {
 
   test("a file opens its details, Next swaps them, Esc closes back on the file", async ({ page }) => {
     await page.goto("/#experience");
+    // before hydration a file is a plain link to /cv (the no-JS fallback), so wait for the scripts first
+    await page.waitForLoadState("networkidle");
     const file = page.locator('[data-exp-open="antistun"]');
     await file.click({ position: { x: 24, y: 16 } }); // lower part sits under the next file
     const dialog = page.getByRole("dialog", { name: "Head of Software" });
     await expect(dialog).toBeVisible();
     await expect(dialog).toContainText("Presented the project at PIMNAS 39.");
     await dialog.getByRole("button", { name: /^Next/ }).click();
-    await expect(page.getByRole("dialog", { name: "Developer & Project Manager" })).toBeVisible();
+    await expect(page.getByRole("dialog", { name: "AI Engineer & Frontend" })).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(page.locator("dialog[open]")).toHaveCount(0);
     await expect(file).toBeFocused();
+  });
+
+  test("a photo in the popup drags, comes to the front and stays on the desk", async ({ page }) => {
+    await page.goto("/#experience");
+    await page.waitForLoadState("networkidle");
+    await page.locator('[data-exp-open="antistun"]').click({ position: { x: 24, y: 16 } });
+    const dialog = page.locator("dialog[open]");
+    const desk = await dialog.locator("[data-photo-desk]").boundingBox();
+    const photo = dialog.locator("[data-photo]").last(); // the top one, so the press lands on it
+    await expect(photo.locator("img")).toBeVisible();
+    const a = await photo.boundingBox();
+    if (!desk || !a) throw new Error("no desk or photo box");
+    await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
+    await page.mouse.down();
+    for (let i = 1; i <= 10; i++) await page.mouse.move(a.x + a.width / 2 + i * 80, a.y + a.height / 2 + i * 80);
+    await page.mouse.up();
+    const b = await photo.boundingBox();
+    if (!b) throw new Error("no photo box");
+    expect(b.x).toBeGreaterThan(a.x + 20); // it moved
+    expect(b.x + b.width).toBeLessThanOrEqual(desk.x + desk.width + 1); // and stopped at the desk's edge
+    expect(b.y + b.height).toBeLessThanOrEqual(desk.y + desk.height + 1);
+    expect(Number(await photo.evaluate((el) => el.style.zIndex))).toBeGreaterThan(3); // grabbed one on top
   });
 });
 

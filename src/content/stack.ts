@@ -15,7 +15,7 @@ export const stack = {
     {
       label: "Design & 3D",
       tone: "muted",
-      items: ["Three.js", "Figma", "Blender", "Illustrator", "Photoshop", "Solidity"],
+      items: ["Three.js", "Figma", "Blender", "Illustrator", "Photoshop"],
     },
   ],
 } as const;

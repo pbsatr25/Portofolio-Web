@@ -47,8 +47,10 @@ next-env.d.ts
 /test-results
 /.lighthouseci
 
-# local source files (reference videos, raw photos): never committed, see AGENTS.md §7
+# local source files (reference videos, raw photos, unused model exports): never committed, see AGENTS.md §7
 /art/
+# design references (theme exports, hero reference): local only
+/design/
 
 # AI instructions and project docs: local only, never committed
 /AGENTS.md
@@ -56,3 +58,6 @@ next-env.d.ts
 
 # RAG corpus source: local only. The built index (src/content/generated/rag-index.json) is committed, it is what the site serves.
 /src/content/knowledge/
+
+# dev-only overlay for ?overlay=1 (KeychainTuner), copied from design/
+/public/design-ref.png

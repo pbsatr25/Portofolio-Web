@@ -37,7 +37,6 @@ export const awards: Award[] = [
     kind: "competition",
     featured: { badge: "1st place", text: "First place in the event's poster design competition." },
   },
-  { year: 2025, title: "eGolek, UX entry", issuer: "FIND IT! UGM 2025", kind: "competition" },
   { year: 2025, title: "Juara GCP, cloud and AI", issuer: "Google Cloud", kind: "course" },
   { year: 2024, title: "Graphic design bootcamp", issuer: "MySkill.id", kind: "course" },
   { year: 2023, title: "OSN Informatics, district level", issuer: "Olimpiade Sains Nasional", kind: "competition" },

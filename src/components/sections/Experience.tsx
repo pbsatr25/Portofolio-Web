@@ -6,6 +6,14 @@ import { OrgBadge } from "@/components/ui/OrgBadge";
 import { ExperienceDialog } from "./ExperienceDialog";
 
 const tilt = ["rotate-[1.5deg]", "-rotate-1", "rotate-[0.5deg]", "rotate-[-1.5deg]"];
+// Files share a fixed folder (h-170): between the top padding (64 px) and the flap (182 px) are 434 px, and the last
+// file keeps 110 px (role, org) in view, so the others split 324 px. Each file shows its role and org (≥ 92 px) or,
+// when that does not fit, only its role — never half a line. The role is one line on desktop (≤ 56 px) and up to two
+// on phones, where it is set smaller (≤ 64 px: 14 px padding + two 24 px lines). Hover shows all.
+const fit = (n: number, role: number) => {
+  const room = n > 1 ? 324 / (n - 1) : 0;
+  return `${Math.floor(room >= 92 ? room : Math.min(room, role))}px`;
+};
 
 export function Experience() {
   return (
@@ -44,7 +52,7 @@ export function Experience() {
               key={y.year}
               data-folder
               aria-labelledby={`exp-${y.year}`}
-              className="relative h-175 w-75 shrink-0 snap-start xl:w-108"
+              className="relative h-170 w-75 shrink-0 snap-start xl:w-108"
             >
               <h3
                 id={`exp-${y.year}`}
@@ -53,31 +61,42 @@ export function Experience() {
                 experience/{y.year}
               </h3>
               <div aria-hidden className="absolute inset-x-0 top-10 bottom-0 bg-ink-muted" />
-              <ol className="relative flex flex-col px-4 pt-16 xl:px-6">
+              {/* --step: how much of each file shows, capped at the roomy spacing of a folder with ≤ 4 files */}
+              <ol
+                style={{ "--fit": fit(y.items.length, 64), "--fit-xl": fit(y.items.length, 56) } as React.CSSProperties}
+                className="relative flex flex-col px-4 pt-16 [--step:min(var(--fit),7.75rem)] xl:px-6 xl:[--step:min(var(--fit-xl),6.75rem)]"
+              >
                 {y.items.map((item, i) => (
                   <li
                     data-file
                     key={item.id}
-                    className={`h-55 ${tilt[i % tilt.length]} ${i > 0 ? "-mt-24 xl:-mt-28" : ""}`}
+                    className={`h-55 ${tilt[i % tilt.length]} ${i > 0 ? "-mt-[calc(13.75rem-var(--step))]" : ""}`}
                   >
                     {/* Opens the detail popup (ExperienceDialog); without JS it is a plain link to the same text on /cv. */}
                     <a
                       href={`/cv#${item.id}`}
                       data-exp-open={item.id}
                       aria-haspopup="dialog"
-                      className="flex size-full flex-col gap-1.5 border border-line bg-on-dark px-5 pt-3.5 pb-4"
+                      className="relative flex size-full flex-col gap-1.5 border border-line bg-on-dark px-5 pt-3.5 pb-4"
                     >
-                      <span className="flex items-center justify-between gap-4">
-                        <span className="font-pixel text-pixel">{item.when}</span>
-                        <OrgBadge name={item.org} logo={item.logo} />
+                      {/* org logo on a small white card in the top-right corner, so every logo reads */}
+                      <span aria-hidden className="absolute top-3 right-4 xl:right-5">
+                        <OrgBadge
+                          name={item.org}
+                          logo={item.logo}
+                          className="size-9 border border-line bg-on-accent"
+                          sizes="36px"
+                        />
                       </span>
-                      <span className="text-lead">
+                      {/* the role leads (no dates on the card: they are in the popup and on /cv); pr clears the logo, 20 px on
+                          desktop keeps the longest roles on one line */}
+                      <span className="pr-12 text-[1rem]/6 xl:text-[1.25rem]/[1.333]">
                         {/* marker: CSS draws a white-on-accent copy (attr, not DOM text, so the role reads once) */}
                         <span data-marker={item.role} className="relative -mx-1.5 px-1.5">
                           {item.role}
                         </span>
                       </span>
-                      <span className="text-body text-ink-muted">{item.org}</span>
+                      <span className="mt-4 text-body text-ink-muted">{item.org}</span>
                     </a>
                   </li>
                 ))}

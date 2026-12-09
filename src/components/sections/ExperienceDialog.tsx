@@ -1,11 +1,11 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { experience } from "@/content/experience";
 import { Button } from "@/components/ui/Button";
 import { OrgBadge } from "@/components/ui/OrgBadge";
+import { PhotoDesk } from "@/components/ui/PhotoDesk";
 
 // Detail popup for an Experience file (layout from PBS's mock). One native modal <dialog>: focus trap, Esc and focus
 // back on the file come from the browser; html:has(dialog[open]) locks page scroll. The files stay server-rendered
@@ -15,7 +15,6 @@ const items = experience.years.flatMap((y) =>
 );
 const d = experience.dialog;
 const pad = (n: number) => String(n).padStart(2, "0");
-const TILT = ["-rotate-2", "rotate-3", "-rotate-3"];
 
 export function ExperienceDialog() {
   const ref = useRef<HTMLDialogElement>(null);
@@ -49,7 +48,7 @@ export function ExperienceDialog() {
       data-lenis-prevent
       aria-labelledby="exp-dialog-title"
       onClick={(e) => e.target === e.currentTarget && close()} // a click on the blacked-out page closes
-      className="exp-dialog m-auto h-svh max-h-none w-screen max-w-none flex-col gap-3 bg-transparent p-0 text-ink open:flex md:h-[min(56rem,calc(100svh-4rem))] md:w-[min(76rem,calc(100vw-4rem))]"
+      className="exp-dialog m-auto h-svh max-h-none w-screen max-w-none flex-col gap-3 bg-dark p-0 md:bg-transparent text-ink open:flex md:h-[min(56rem,calc(100svh-4rem))] md:w-[min(76rem,calc(100vw-4rem))]"
     >
       <button
         type="button"
@@ -60,33 +59,22 @@ export function ExperienceDialog() {
       </button>
 
       <div data-scroll className="grid min-h-0 flex-1 overflow-y-auto md:grid-cols-2 md:overflow-hidden">
-        <div className="relative flex flex-col bg-bg px-5 pt-20 pb-8 md:px-10 md:pt-28 md:pb-10">
+        <div className="relative flex flex-col bg-bg px-5 pt-18 pb-6 md:px-10 md:pt-28 md:pb-10">
           <p className="absolute top-6 left-0 bg-accent px-4 py-2.5 font-pixel text-pixel text-on-accent">
             experience/{item.year} {pad(item.n)} / {pad(item.of)}
           </p>
           {item.photos?.length ? (
-            <ul className="grid grid-cols-2 gap-4 md:gap-6">
-              {item.photos.map((p, k) => (
-                <li key={p.src} className={k === 0 ? "col-span-2" : ""}>
-                  <figure
-                    className={`flex flex-col gap-3 border border-line bg-surface p-3 pb-4 ${TILT[k % TILT.length]}`}
-                  >
-                    <div className="relative aspect-4/3 bg-photo-bg">
-                      <Image
-                        src={p.src}
-                        alt={p.alt}
-                        fill
-                        sizes="(min-width: 768px) 30vw, 90vw"
-                        className="object-cover"
-                      />
-                    </div>
-                    <figcaption className="text-small text-ink-muted">{p.caption}</figcaption>
-                  </figure>
-                </li>
-              ))}
-            </ul>
+            <>
+              <PhotoDesk key={item.id} photos={item.photos} />
+              <p className="mt-3 font-pixel text-pixel text-ink-muted md:mt-4">{d.drag}</p>
+            </>
           ) : (
-            <OrgBadge name={item.org} logo={item.logo} className="m-auto size-40 text-pixel-lg max-md:hidden" />
+            <OrgBadge
+              name={item.org}
+              logo={item.logo}
+              className="m-auto size-40 border border-line bg-surface text-pixel-lg max-md:hidden"
+              sizes="160px"
+            />
           )}
         </div>
 
@@ -144,13 +132,21 @@ export function ExperienceDialog() {
             aria-label="More experience"
             className="sticky bottom-0 mt-auto flex items-center justify-between gap-4 border-t border-line bg-surface py-4"
           >
-            <button type="button" onClick={() => go(items.indexOf(prev))} className="min-h-11 text-left text-body">
+            <button
+              type="button"
+              onClick={() => go(items.indexOf(prev))}
+              className="min-h-11 border border-ink px-4 py-2 text-left text-button font-medium transition-transform duration-150 ease-out hover:bg-ink hover:text-on-dark active:scale-[0.97]"
+            >
               ← Prev<span className="max-md:sr-only">: {prev.role}</span>
             </button>
             <span className="shrink-0 font-pixel text-pixel">
               {pad(item.n)} / {pad(item.of)}
             </span>
-            <button type="button" onClick={() => go(items.indexOf(next))} className="min-h-11 text-right text-body">
+            <button
+              type="button"
+              onClick={() => go(items.indexOf(next))}
+              className="min-h-11 bg-accent px-4 py-2 text-right text-button font-medium text-on-accent transition-transform duration-150 ease-out hover:bg-ink active:scale-[0.97]"
+            >
               Next<span className="max-md:sr-only">: {next.role}</span> →
             </button>
           </nav>

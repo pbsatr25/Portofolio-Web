@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { cvJsonLd, homeJsonLd, personId, projectJsonLd, serializeJsonLd } from "./jsonld";
+import { experience } from "@/content/experience";
 import { projects } from "@/content/work";
 
 describe("JSON-LD", () => {
@@ -25,7 +26,7 @@ describe("JSON-LD", () => {
 
   it("cv lists one occupation per experience item", () => {
     const entity = cvJsonLd()["@graph"][0].mainEntity as { hasOccupation: unknown[] };
-    expect(entity.hasOccupation).toHaveLength(10);
+    expect(entity.hasOccupation).toHaveLength(experience.years.flatMap((y) => y.items).length);
   });
 
   it("serializer cannot close the script tag", () => {

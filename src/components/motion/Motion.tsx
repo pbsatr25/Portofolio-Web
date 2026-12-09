@@ -21,19 +21,19 @@ export function Motion() {
     if (!html.classList.contains("motion")) return;
 
     // ── Loader → intro ───────────────────────────────────────────
-    // Wordmark rises line by line, avatar rises from below, then nav / name / intro card.
+    // Wordmark rises line by line, the keychain drops in from above, then nav / name.
     const intro = () => {
       html.classList.add("intro-done");
       gsap
         .timeline()
         .fromTo($("[data-line]"), { yPercent: 105 }, { yPercent: 0, duration: 0.8, stagger: 0.06 })
-        .fromTo("[data-avatar]", { autoAlpha: 0, yPercent: 35 }, { autoAlpha: 1, yPercent: 0, duration: 1 }, "-=0.55")
         .fromTo(
-          $("[data-intro]:not([data-avatar])"),
-          { autoAlpha: 0, y: 24 },
-          { autoAlpha: 1, y: 0, stagger: 0.06 },
-          "-=0.6",
-        );
+          "[data-keychain]",
+          { autoAlpha: 0, yPercent: -12 },
+          { autoAlpha: 1, yPercent: 0, duration: 1 },
+          "-=0.55",
+        )
+        .fromTo($("[data-intro]"), { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, stagger: 0.06 }, "-=0.6");
     };
 
     if (html.classList.contains("loading")) {
@@ -107,8 +107,8 @@ export function Motion() {
       intro();
     }
 
-    // Avatar drifts slower than the page and shrinks a little (parallax ~0.6).
-    gsap.to("[data-avatar]", {
+    // The keychain drifts slower than the page and shrinks a little (parallax ~0.6).
+    gsap.to("[data-keychain]", {
       y: () => innerHeight * 0.4,
       scale: 0.9,
       ease: "none",

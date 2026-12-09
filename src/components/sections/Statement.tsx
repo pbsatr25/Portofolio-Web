@@ -25,8 +25,10 @@ export function Statement() {
 
       <div className="relative z-2 mx-auto max-w-page px-5 pt-28 pb-36 xl:pt-48 xl:pb-60">
         {/* Pinned block: only the lines + labels, centred in the viewport, so every line stays visible while
-            the section (taller than most screens) is pinned. */}
-        <div data-statement-pin className="relative">
+            the section (taller than most screens) is pinned. Below xl the section is shorter than the screen, so
+            the sticky stack would lock it before the pin ends and the lines would drop on release; a block one
+            screen tall keeps the section's bottom below the fold until then (the text stays centred). */}
+        <div data-statement-pin className="relative max-xl:flex max-xl:min-h-lvh max-xl:flex-col max-xl:justify-center">
           {/* One sentence for crawlers and screen readers; each line becomes an animation target in stage 3. */}
           <p className="text-center text-stack-word font-medium uppercase">
             {statement.lines.map((line) =>

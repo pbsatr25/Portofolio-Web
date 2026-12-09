@@ -27,10 +27,6 @@ export const profile = {
     src: "/media/photo-prihastomo.jpg",
     alt: "Prihastomo Budi Satrio smiling at the camera, wearing glasses and a grey UGM shirt",
   },
-  avatarPoster: {
-    src: "/media/avatar-poster.png",
-    alt: "3D cartoon avatar of Prihastomo waving, wearing glasses and a dark suit",
-  },
   updated: "2026-11-14",
 };
 
@@ -45,11 +41,18 @@ export const nav = [
   { label: "Contact", href: "/#contact" },
 ];
 
-// Intro card (PRD §Intro "kartu intro biru"; copy from the intro recording).
-export const introCard = {
-  text: "I build RAG chatbots that answer from real sources and show where each answer came from.",
-  cta: "Try it below",
-  href: "/#ask",
+// Hero keychain (Intro): every charm leads somewhere. These links are also the keyboard and no-WebGL way in.
+// `node` is the charm's name in public/models/pbs-keychain.glb (Charm_<node>_Pivot); order = left to right.
+export const keychain = {
+  hint: "Drag to swing",
+  alt: "3D keychain with five charms: a UGM resin charm, a photo of Prihastomo, a Software Engineering strap, a keypad with Ctrl, C and V, and a Spotify charm",
+  charms: [
+    { node: "Blue", label: "Experience", href: "/#experience" },
+    { node: "Photo", label: "About me", href: "/#about" },
+    { node: "Strap", label: "Work", href: "/#work" },
+    { node: "Macropad", label: "Stack", href: "/#stack" },
+    { node: "Spotify", label: "On repeat", href: "" }, // TODO(PBS): Spotify track URL; the charm only swings until set
+  ],
 };
 
 export const statement = {

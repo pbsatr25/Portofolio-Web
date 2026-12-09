@@ -6,9 +6,9 @@ import { seededRandom } from "@/lib/random";
 // Extra columns are generated and cropped (preserveAspectRatio "slice"). Decorative.
 const fills = { bg: "fill-bg", surface: "fill-surface", dark: "fill-dark", accent: "fill-accent" } as const;
 const grains = {
-  light: { src: "/media/grain-light.png", opacity: 0.3 },
-  dark: { src: "/media/grain-dark.png", opacity: 0.6 },
-  accent: { src: "/media/grain-accent.png", opacity: 0.6 },
+  light: { src: "/media/grain.png", opacity: 0.3 },
+  dark: { src: "/media/grain.png", opacity: 0.6 },
+  accent: { src: "/media/grain.png", opacity: 0.6 },
 } as const;
 
 // One entry per column: a solid run from the top (1–3 rows) and, sometimes, a stray pixel below the edge.

@@ -11,6 +11,7 @@ export const ask = {
   submit: "Ask",
   busy: "Asking…",
   searching: "Searching my CV…",
+  sources: "Retrieved CV chunks",
   status: (r: { used: number; total: number; ms: number }) =>
     r.used ? `Retrieved ${r.used} of ${r.total} chunks in ${r.ms} ms` : `No CV chunk matched (${r.ms} ms)`,
   modes: { chat: "Light chat · not from my CV", blocked: "Not something I can answer here" },

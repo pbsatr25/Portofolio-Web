@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getProject, projects } from "@/content/work";
@@ -7,6 +8,8 @@ import { projectJsonLd } from "@/lib/jsonld";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { PageShell } from "@/components/ui/PageShell";
 import { Button } from "@/components/ui/Button";
+import { ShowcaseVideo } from "@/components/ui/ShowcaseVideo";
+import { ArrowIcon } from "@/components/ui/icons";
 
 // Every valid slug is prerendered, so navigation to it is already static. Params are awaited at the top on
 // purpose: an unknown slug must answer with a real 404, and a <Suspense> boundary would stream a soft 404.
@@ -37,31 +40,55 @@ export default async function CaseStudy({ params }: PageProps<"/work/[slug]">) {
   return (
     <PageShell>
       <JsonLd data={projectJsonLd(p)} />
-      <nav aria-label="Breadcrumb" className="text-small text-ink-muted">
-        <ol className="flex gap-2">
-          <li>
-            <Link href="/" className="hover:text-ink">
-              Home
-            </Link>{" "}
-            /
-          </li>
-          <li>
-            <Link href="/#work" className="hover:text-ink">
-              Work
-            </Link>{" "}
-            /
-          </li>
-          <li aria-current="page">{p.name}</li>
-        </ol>
-      </nav>
+      <Link
+        href="/#work"
+        className="inline-flex min-h-11 items-center gap-2 self-start text-button font-medium hover:text-ink-muted"
+      >
+        <span className="-rotate-135">
+          <ArrowIcon />
+        </span>
+        Back to work
+      </Link>
 
       <header className="flex flex-col gap-6">
         <p className="font-pixel text-pixel">{p.year}</p>
         <h1 className="text-statement font-medium">{p.name}</h1>
         <p className="max-w-3xl text-lead">{p.summary}</p>
+        {(p.live || p.repo) && (
+          <div className="flex flex-wrap gap-x-8 gap-y-4">
+            {[
+              { href: p.live, label: "Visit live site", variant: "primary" as const },
+              { href: p.repo, label: "View source code", variant: "ghost" as const },
+            ].map(
+              (l) =>
+                l.href && (
+                  <Button key={l.label} variant={l.variant} href={l.href} target="_blank" rel="noopener noreferrer">
+                    {l.label}
+                    <span className="sr-only"> (opens in a new tab)</span>
+                  </Button>
+                ),
+            )}
+          </div>
+        )}
       </header>
 
-      <div aria-hidden className="aspect-[16/9] w-full bg-photo-bg" />
+      {/* same showcase as the Work card */}
+      <div className="relative aspect-video w-full overflow-hidden bg-photo-bg">
+        {p.video ? (
+          <ShowcaseVideo src={p.video} poster={p.poster} label={p.imageAlt} />
+        ) : (
+          p.poster && (
+            <Image
+              src={p.poster}
+              alt={p.imageAlt}
+              fill
+              fetchPriority="high"
+              sizes="(min-width: 1440px) 1360px, 100vw"
+              className="object-cover"
+            />
+          )
+        )}
+      </div>
 
       <dl className="grid max-w-3xl">
         {[
@@ -76,6 +103,21 @@ export default async function CaseStudy({ params }: PageProps<"/work/[slug]">) {
           </div>
         ))}
       </dl>
+
+      {p.scope && (
+        <section aria-labelledby="scope-title" className="flex max-w-3xl flex-col gap-6">
+          <h2 id="scope-title" className="text-heading font-medium">
+            What I built
+          </h2>
+          <ul className="flex flex-col">
+            {p.scope.map((line) => (
+              <li key={line} className="border-t border-line py-3.5 text-body">
+                {line}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <div className="flex flex-wrap gap-x-8 gap-y-4">
         <Button href="/#work">All work</Button>

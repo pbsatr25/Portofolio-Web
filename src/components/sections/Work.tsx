@@ -3,6 +3,7 @@ import Image from "next/image";
 import { projects, work } from "@/content/work";
 import { Button } from "@/components/ui/Button";
 import { OrgBadge } from "@/components/ui/OrgBadge";
+import { ShowcaseVideo } from "@/components/ui/ShowcaseVideo";
 import { PixelDivider } from "@/components/motion/PixelDivider";
 
 // Envelope stack (CSS in globals.css, [data-envelopes]): on a desktop with a mouse the cards overlap so only each
@@ -65,16 +66,7 @@ export function Work() {
                 >
                   <div className="relative aspect-video overflow-hidden bg-photo-bg xl:aspect-auto xl:flex-1">
                     {p.video ? (
-                      <video
-                        src={p.video}
-                        poster={p.poster}
-                        aria-label={p.imageAlt}
-                        controls
-                        muted
-                        playsInline
-                        preload="none"
-                        className="absolute inset-0 size-full object-contain"
-                      />
+                      <ShowcaseVideo src={p.video} poster={p.poster} label={p.imageAlt} />
                     ) : (
                       p.poster && (
                         <Image

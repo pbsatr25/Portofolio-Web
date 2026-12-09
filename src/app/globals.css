@@ -49,23 +49,16 @@ html:has(dialog[open]) {
   outline-offset: 3px;
 }
 
-/* Grain texture tiles exported from Figma (144px tile). */
+/* Grain texture tile exported from Figma (144px tile; the three Figma exports were identical). */
 .grain-light,
 .grain-dark,
 .grain-accent {
+  background-image: url("/media/grain.png");
   background-size: 144px 144px;
+  opacity: 0.6;
 }
 .grain-light {
-  background-image: url("/media/grain-light.png");
   opacity: 0.3;
-}
-.grain-dark {
-  background-image: url("/media/grain-dark.png");
-  opacity: 0.6;
-}
-.grain-accent {
-  background-image: url("/media/grain-accent.png");
-  opacity: 0.6;
 }
 
 /* Work envelope stack (desktop with a mouse): an untidy pile. Each card sits a little turned and shifted (--tilt,
@@ -149,6 +142,10 @@ html:has(dialog[open]) {
     translate: 0 -1.5rem;
     rotate: 0deg;
   }
+  /* the files below make room, so a file in a tight stack shows its role and org (6.875rem) without covering the one above */
+  [data-file]:is(:hover, :focus-within) ~ [data-file] {
+    translate: 0 max(0rem, 6.875rem - var(--step) - 1.5rem);
+  }
   [data-file]:is(:hover, :focus-within) [data-marker]::after {
     clip-path: inset(0);
   }
@@ -197,5 +194,19 @@ html:has(dialog[open]) {
   .game-dialog[open],
   .exp-dialog[open] {
     animation: game-fade 0.2s both;
+  }
+}
+/* A photo on the Experience desk wiggles while it is held (transform, on top of its tilt and lift). */
+@media (prefers-reduced-motion: no-preference) {
+  [data-dragging] > [data-frame] {
+    animation: photo-wiggle 0.16s ease-in-out infinite alternate;
+  }
+}
+@keyframes photo-wiggle {
+  from {
+    transform: rotate(-1.5deg);
+  }
+  to {
+    transform: rotate(1.5deg);
   }
 }
