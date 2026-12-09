@@ -42,7 +42,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <script dangerouslySetInnerHTML={{ __html: motionGate }} />
       </head>
-      <body>
+      {/* suppressHydrationWarning: extensions such as Grammarly add data-* attributes to <body> before hydration */}
+      <body suppressHydrationWarning>
         <SmoothScroll />
         <a
           href="#main"
