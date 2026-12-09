@@ -34,8 +34,9 @@ body {
 
 /* Superposition: each section sticks once its bottom reaches the bottom of the viewport, so the next one slides
    over it at full size. --stack-h is the section's height, measured by Motion.tsx. Off without the motion gate
-   (reduced motion, Save-Data, bots) and while ScrollTrigger measures (.stack-off), so its positions stay true. */
-.motion:not(.stack-off) [data-stack] {
+   (reduced motion, Save-Data, bots) and while ScrollTrigger measures (.stack-off), so its positions stay true.
+   .stack-past (Motion.tsx): fully covered by the next sections, so it leaves the pile instead of staying stuck. */
+.motion:not(.stack-off) [data-stack]:not(.stack-past) {
   position: sticky;
   top: min(0px, calc(100svh - var(--stack-h, 100svh)));
 }

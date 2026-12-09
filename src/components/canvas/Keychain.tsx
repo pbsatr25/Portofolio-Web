@@ -362,11 +362,16 @@ export default function Keychain({ onReady, onTap, callout }: Props) {
           visible = e.isIntersecting;
           if (visible) start();
         });
-        io.observe(el);
         const onVisibility = () => !document.hidden && visible && start();
-        document.addEventListener("visibilitychange", onVisibility);
-        start();
-        onReady();
+        // shaders compile in parallel (KHR_parallel_shader_compile) before the first frame; compiled in the first
+        // render they block a phone's main thread for a second or more
+        renderer.compileAsync(scene, camera).then(() => {
+          if (disposed) return;
+          io.observe(el);
+          document.addEventListener("visibilitychange", onVisibility);
+          start();
+          onReady();
+        });
 
         cleanup = () => {
           cancelAnimationFrame(raf);

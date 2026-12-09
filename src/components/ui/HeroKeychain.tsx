@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { keychain } from "@/content/profile";
+import { afterIntro } from "@/lib/intro";
 
 // Hero keychain. The poster (a still of the same model and framing) is the image for everyone and stays for reduced
 // motion, Save-Data, bots and no WebGL; with the motion gate on, the live 3D keychain loads over it. The charms are
@@ -48,8 +49,12 @@ export function HeroKeychain({ className = "" }: { className?: string }) {
       setOn(true);
       io.disconnect();
     });
-    io.observe(el);
-    return () => io.disconnect();
+    // not before the intro ends: building the scene blocks the main thread and froze the loader's dissolve on phones
+    const cancel = afterIntro(() => io.observe(el));
+    return () => {
+      cancel();
+      io.disconnect();
+    };
   }, []);
 
   return (

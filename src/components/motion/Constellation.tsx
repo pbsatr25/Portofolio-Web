@@ -278,7 +278,10 @@ export function Constellation() {
 
     addEventListener("resize", resize);
     addEventListener("pointermove", onMove, { passive: true });
-    addEventListener("pointerdown", onDown, { passive: true });
+    // touch: the ring answers a tap (pointerup), not the start of every swipe; a swipe the browser takes for scrolling
+    // ends in pointercancel, so scrolling no longer repaints this full-screen canvas
+    const ringOn = ringOnly ? "pointerup" : "pointerdown";
+    addEventListener(ringOn, onDown, { passive: true });
     document.addEventListener("pointerleave", onLeave);
     document.addEventListener("visibilitychange", onVisibility);
     if (!ringOnly) start();
@@ -288,7 +291,7 @@ export function Constellation() {
       canvas.remove();
       removeEventListener("resize", resize);
       removeEventListener("pointermove", onMove);
-      removeEventListener("pointerdown", onDown);
+      removeEventListener(ringOn, onDown);
       document.removeEventListener("pointerleave", onLeave);
       document.removeEventListener("visibilitychange", onVisibility);
     };

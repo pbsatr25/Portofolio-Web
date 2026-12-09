@@ -25,7 +25,7 @@ export function Motion() {
     const intro = () => {
       html.classList.add("intro-done");
       gsap
-        .timeline()
+        .timeline({ onComplete: () => html.classList.add("intro-end") }) // lib/intro.ts: 3D scenes may build now
         .fromTo($("[data-line]"), { yPercent: 105 }, { yPercent: 0, duration: 0.8, stagger: 0.06 })
         .fromTo(
           "[data-keychain]",
@@ -64,10 +64,13 @@ export function Motion() {
       const state = { n: 0 };
       const tl = gsap.timeline({
         onComplete: () => {
+          const width = html.clientWidth;
           html.classList.remove("loading");
           sessionStorage.setItem("pbs-seen", "1");
           grid?.replaceChildren();
-          ScrollTrigger.refresh();
+          // Only when the scrollbar came back (desktop) and the layout got narrower: a refresh re-measures the whole
+          // page, which froze a phone (overlay scrollbar, nothing moved) on the last frame of the dissolve for seconds.
+          if (html.clientWidth !== width) ScrollTrigger.refresh();
         },
       });
       tl.timeScale(SPEED)
@@ -120,6 +123,21 @@ export function Motion() {
     };
     ScrollTrigger.addEventListener("refreshInit", stackOff);
     ScrollTrigger.addEventListener("refresh", stackOn);
+    // Once the sections after it cover the screen, a section leaves the sticky pile (back to its place in the flow,
+    // above the screen). Otherwise every passed section stays stuck under the viewport: the phone composites them all,
+    // the 3D and videos in them keep running (IntersectionObserver ignores what covers them), raster falls behind and
+    // stale sections show through the next one. One screen of margin hides a late toggle when scrolling back up.
+    for (const el of stacks) {
+      const next = el.nextElementSibling;
+      if (next)
+        ScrollTrigger.create({
+          trigger: next,
+          start: "top -100%",
+          end: "max",
+          refreshPriority: -1, // measured after the Statement pin, whose spacer pushes the later sections down
+          toggleClass: { targets: el, className: "stack-past" },
+        });
+    }
 
     // ── About: photo opens from the bottom, facts stagger in ─────
     const about = document.querySelector("#about");

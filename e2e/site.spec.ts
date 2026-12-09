@@ -257,6 +257,57 @@ test.describe("with motion (regular browser UA, so the motion gate is on)", () =
     expect(blocking).toEqual([]);
   });
 
+  test("the 3D scenes are built only after the intro, so the loader and the entrance never freeze", async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      const w = window as Window & { glEarly?: boolean };
+      new MutationObserver(() => {
+        if (document.documentElement.classList.contains("intro-end")) return;
+        if (document.querySelector("[data-keychain] canvas, #about canvas")) w.glEarly = true;
+      }).observe(document, { subtree: true, childList: true });
+    });
+    await page.goto("/");
+    await expect(page.locator("[data-loader]")).toBeHidden({ timeout: 9000 });
+    await expect(page.locator("[data-keychain] canvas")).toBeAttached({ timeout: 15000 });
+    expect(await page.evaluate(() => (window as Window & { glEarly?: boolean }).glEarly ?? false)).toBe(false);
+  });
+
+  test("a section covered by the next ones leaves the screen, so its 3D stops drawing", async ({ page }) => {
+    // count WebGL draw calls (only the keychain and the lanyard use WebGL)
+    await page.addInitScript(() => {
+      const gl = WebGL2RenderingContext.prototype;
+      const { drawElements, drawArrays } = gl;
+      const w = window as Window & { draws?: number };
+      w.draws = 0;
+      gl.drawElements = function (...a: Parameters<typeof drawElements>) {
+        w.draws = (w.draws ?? 0) + 1;
+        return drawElements.apply(this, a);
+      };
+      gl.drawArrays = function (...a: Parameters<typeof drawArrays>) {
+        w.draws = (w.draws ?? 0) + 1;
+        return drawArrays.apply(this, a);
+      };
+    });
+    await page.goto("/");
+    await expect(page.locator("[data-loader]")).toBeHidden({ timeout: 9000 });
+    await expect(page.locator("[data-keychain] canvas")).toBeAttached({ timeout: 15000 });
+    await page.evaluate(() => document.querySelector("#about")!.scrollIntoView());
+    await expect(page.locator("[data-lanyard] canvas")).toBeAttached({ timeout: 15000 });
+    await page.evaluate(() => document.querySelector("#contact")!.scrollIntoView());
+    // Sticky sections pile up under the one on screen. A covered one must leave the pile (go off screen), or the phone
+    // keeps compositing it and its WebGL keeps drawing underneath, and its stale pixels show through the next section.
+    const bottom = (sel: string) =>
+      page.evaluate((s) => document.querySelector(s)!.getBoundingClientRect().bottom, sel);
+    await expect.poll(() => bottom("[data-stack]")).toBeLessThanOrEqual(0); // the hero
+    await expect.poll(() => bottom("#about")).toBeLessThanOrEqual(0);
+    await page.waitForTimeout(1000); // render loops see they are off screen
+    const draws = () => page.evaluate(() => (window as Window & { draws?: number }).draws ?? 0);
+    const before = await draws();
+    await page.waitForTimeout(1500);
+    expect(await draws()).toBe(before);
+  });
+
   test("loader shows once per session", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator("[data-loader]")).toBeHidden({ timeout: 7000 });

@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { afterIntro } from "@/lib/intro";
 
 // three.js only downloads when About is close to the viewport, and only with the motion gate on and WebGL
 // available. Until then (and for reduced motion, Save-Data, bots, no WebGL) the static photo below is the
@@ -49,8 +50,12 @@ export function PhotoLanyard({ children }: { children: ReactNode }) {
       },
       { rootMargin: "600px 0px" },
     );
-    io.observe(el);
-    return () => io.disconnect();
+    // not before the intro ends (see HeroKeychain)
+    const cancel = afterIntro(() => io.observe(el));
+    return () => {
+      cancel();
+      io.disconnect();
+    };
   }, []);
 
   // touch-pan-y: on phones a vertical swipe over the photo always scrolls the page; sideways drags swing the card
