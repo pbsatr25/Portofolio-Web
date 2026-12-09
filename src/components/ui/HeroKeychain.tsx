@@ -21,7 +21,6 @@ const HOTSPOTS: CSSProperties[] = [
   { left: "11%", top: "39.2%", width: "31.2%", height: "25.2%" },
   { left: "44%", top: "32.2%", width: "34.9%", height: "67.6%" },
   { left: "58.7%", top: "35.2%", width: "33%", height: "27%" },
-  { left: "51.8%", top: "19.5%", width: "23.9%", height: "15.4%" },
 ];
 
 const webgl = () => {

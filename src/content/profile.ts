@@ -45,13 +45,12 @@ export const nav = [
 // `node` is the charm's name in public/models/pbs-keychain.glb (Charm_<node>_Pivot); order = left to right.
 export const keychain = {
   hint: "Drag to swing",
-  alt: "3D keychain with five charms: a UGM resin charm, a photo of Prihastomo, a Software Engineering strap, a keypad with Ctrl, C and V, and a Spotify charm",
+  alt: "3D keychain with four charms: a UGM resin charm, a photo of Prihastomo, a Software Engineering strap and a keypad with Ctrl, C and V",
   charms: [
     { node: "Blue", label: "Experience", href: "/#experience" },
     { node: "Photo", label: "About me", href: "/#about" },
     { node: "Strap", label: "Work", href: "/#work" },
     { node: "Macropad", label: "Stack", href: "/#stack" },
-    { node: "Spotify", label: "On repeat", href: "" }, // TODO(PBS): Spotify track URL; the charm only swings until set
   ],
 };
 

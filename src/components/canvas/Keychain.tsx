@@ -51,10 +51,9 @@ const RESIN = {
   clearcoatRoughness: 0.05,
 };
 const PLATE_LIFT = 2.2;
-// The shells stay clear and only tint by depth (attenuation): the colour comes from the plate inside, so its white
-// emblem / logo reads white through the resin. A tinted `color` multiplied the emblem down to dark blue / green.
+// The shell stays clear and only tints by depth (attenuation): the colour comes from the plate inside, so its white
+// emblem reads white through the resin. A tinted `color` multiplied the emblem down to dark blue.
 const SHELLS: Record<string, { attenuationColor: string; attenuationDistance: number }> = {
-  Charm_Spotify_Shell: { attenuationColor: "#10b981", attenuationDistance: 0.15 },
   Charm_Blue_Shell: { attenuationColor: "#3b82f6", attenuationDistance: 0.15 }, // greener than #2563eb: no violet
 };
 
@@ -139,12 +138,15 @@ export default function Keychain({ onReady, onTap, callout }: Props) {
           o.castShadow = o.receiveShadow = true;
           const m = o.material as THREE.MeshStandardMaterial;
           const n = o.name;
-          if (n.startsWith("Hardware_")) o.material = metal;
-          else if (SHELLS[n]) {
-            // real refraction: the emblem / logo plate inside stays sharp behind clear tinted resin
+          if (n.startsWith("Hardware_")) {
+            o.material = metal;
+            // their shadows do not show in the hero (pixel diff), except the strap's D-ring on the Ctrl keycap
+            o.castShadow = n === "Hardware_Strap";
+          } else if (SHELLS[n]) {
+            // real refraction: the emblem plate inside stays sharp behind clear tinted resin
             o.material = new THREE.MeshPhysicalMaterial({ ...RESIN, ...SHELLS[n] });
             o.castShadow = false;
-          } else if (n === "Charm_Blue_Base" || n === "Charm_Spotify_Base") {
+          } else if (n === "Charm_Blue_Base") {
             m.color.setScalar(PLATE_LIFT); // navy plate, grey emblem in the texture: lifted so it reads cobalt and white
           } else if (n === "Charm_Photo_Image") {
             // the portrait is shown as printed: lit, but not tone mapped, so it never turns milky
