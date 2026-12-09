@@ -67,7 +67,6 @@ export const statement = {
 };
 
 export const about = {
-  photoTag: "The real one, not the avatar",
   lead: "I’m Prihastomo, a software engineering student at Vocational School UGM who builds AI products from the first Figma frame to the deployed app.",
   body: "Most of my recent work is retrieval-augmented generation: chatbots that answer from real documents and show their sources. I led the software team behind Antistun, presented at PIMNAS 39, and built the RAG pipeline for the IKU Diktisaintek chatbot. I also design, from GDGOC visuals to a first-place poster at TEDI 2025, and I assist the Software Design lab.",
   facts: [

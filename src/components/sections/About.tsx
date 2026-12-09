@@ -32,7 +32,6 @@ export function About() {
               <span data-bite className="absolute bottom-10 left-9 size-10 bg-surface" />
               <span data-bite className="absolute bottom-0 left-19 size-10 bg-surface" />
             </span>
-            <p className="absolute top-6 left-6 bg-accent px-3 py-2 text-small text-on-accent">{about.photoTag}</p>
           </div>
         </PhotoLanyard>
 

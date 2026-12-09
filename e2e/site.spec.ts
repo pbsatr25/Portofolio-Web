@@ -429,6 +429,24 @@ test.describe("game", () => {
 test.describe("Experience", () => {
   test.use({ reducedMotion: "reduce" });
 
+  test("on a phone, a snapped folder keeps the page margin instead of touching the screen edge", async ({
+    page,
+    isMobile,
+  }) => {
+    if (!isMobile) return; // the track only scrolls below xl
+    await page.goto("/#experience");
+    const track = page.locator("[data-exp-track]");
+    await track.evaluate((el) => el.scrollTo({ left: 1 })); // a position, not a direction: snap picks the nearest resting point
+    const offset = () =>
+      page.evaluate(() =>
+        Math.round(
+          document.querySelector("[data-folder]")!.getBoundingClientRect().left -
+            document.querySelector("#experience-title")!.getBoundingClientRect().left,
+        ),
+      );
+    await expect.poll(offset).toBe(0);
+  });
+
   test("a file opens its details, Next swaps them, Esc closes back on the file", async ({ page }) => {
     await page.goto("/#experience");
     // before hydration a file is a plain link to /cv (the no-JS fallback), so wait for the scripts first

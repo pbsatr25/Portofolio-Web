@@ -45,7 +45,7 @@ export function Experience() {
           tabIndex={0}
           role="region"
           aria-label="Experience by year"
-          className="-mx-5 flex snap-x snap-mandatory gap-8 overflow-x-auto px-5 pb-4 xl:mx-0 xl:overflow-visible xl:px-0 xl:pb-0"
+          className="-mx-5 flex snap-x snap-mandatory scroll-px-5 gap-8 overflow-x-auto px-5 pb-4 xl:mx-0 xl:overflow-visible xl:px-0 xl:pb-0"
         >
           {experience.years.map((y, yi) => (
             <section

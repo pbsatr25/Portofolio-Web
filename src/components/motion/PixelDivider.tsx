@@ -70,7 +70,7 @@ export function PixelDivider({
   grain?: keyof typeof grains;
 }) {
   // bottom-full: sits just above the section (1 px overlap hides sub-pixel seams), flipped so pixels point up.
-  // z-5 keeps it over the previous section's avatar/content when sections aren't stacked (no motion).
+  // z-5 keeps it over the previous section's content when sections aren't stacked (no motion).
   return (
     <div
       aria-hidden
