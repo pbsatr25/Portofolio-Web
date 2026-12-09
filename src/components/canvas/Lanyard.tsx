@@ -172,10 +172,15 @@ export default function Lanyard({ frame, onReady }: Props) {
         prev = performance.now();
         raf = requestAnimationFrame(tick);
       };
-      const io = new IntersectionObserver(([e]) => {
-        visible = e.isIntersecting;
-        if (visible) start();
-      });
+      // -1px: at the top of the page About starts exactly at the bottom edge, which counts as intersecting; the badge
+      // drew there unseen, next to the hero keychain
+      const io = new IntersectionObserver(
+        ([e]) => {
+          visible = e.isIntersecting;
+          if (visible) start();
+        },
+        { rootMargin: "-1px 0px" },
+      );
       const onVisibility = () => !document.hidden && visible && start();
       // shaders compile in parallel (KHR_parallel_shader_compile) before the first frame; compiled in the first
       // render they block a phone's main thread for a second or more

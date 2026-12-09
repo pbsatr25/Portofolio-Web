@@ -358,16 +358,33 @@ export default function Keychain({ onReady, onTap, callout }: Props) {
           prev = performance.now();
           raf = requestAnimationFrame(tick);
         };
-        const io = new IntersectionObserver(([e]) => {
-          visible = e.isIntersecting;
+        // The hero stays stuck under About (globals.css [data-stack]) and IntersectionObserver ignores what covers it:
+        // the keychain also stops once the next element (<main>) reaches the top edge (the root shrunk to that line).
+        let seen = false,
+          covered = false;
+        const update = () => {
+          visible = seen && !covered;
           if (visible) start();
+        };
+        const io = new IntersectionObserver(([e]) => {
+          seen = e.isIntersecting;
+          update();
         });
+        const cover = new IntersectionObserver(
+          ([e]) => {
+            covered = e.isIntersecting;
+            update();
+          },
+          { rootMargin: "0px 0px -100% 0px" },
+        );
+        const next = el.closest("[data-stack]")?.nextElementSibling;
         const onVisibility = () => !document.hidden && visible && start();
         // shaders compile in parallel (KHR_parallel_shader_compile) before the first frame; compiled in the first
         // render they block a phone's main thread for a second or more
         renderer.compileAsync(scene, camera).then(() => {
           if (disposed) return;
           io.observe(el);
+          if (next) cover.observe(next);
           document.addEventListener("visibilitychange", onVisibility);
           start();
           onReady();
@@ -376,6 +393,7 @@ export default function Keychain({ onReady, onTap, callout }: Props) {
         cleanup = () => {
           cancelAnimationFrame(raf);
           io.disconnect();
+          cover.disconnect();
           ro.disconnect();
           document.removeEventListener("visibilitychange", onVisibility);
           removeEventListener("pointerdown", onDown);

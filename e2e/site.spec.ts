@@ -308,6 +308,58 @@ test.describe("with motion (regular browser UA, so the motion gate is on)", () =
     expect(await draws()).toBe(before);
   });
 
+  test("only the 3D on screen draws: the lanyard waits below the hero, the keychain stops under About", async ({
+    page,
+  }) => {
+    // count WebGL draw calls per scene; two scenes drawing at once starved a mid-range phone's GPU (Oppo Reno4 video)
+    await page.addInitScript(() => {
+      const gl = WebGL2RenderingContext.prototype;
+      const { drawElements, drawArrays } = gl;
+      const w = window as Window & { draws?: Record<string, number> };
+      w.draws = { keychain: 0, lanyard: 0 };
+      const count = (c: WebGL2RenderingContext) => {
+        const canvas = c.canvas as HTMLCanvasElement;
+        w.draws![canvas.closest("[data-keychain]") ? "keychain" : "lanyard"]++;
+      };
+      gl.drawElements = function (...a: Parameters<typeof drawElements>) {
+        count(this);
+        return drawElements.apply(this, a);
+      };
+      gl.drawArrays = function (...a: Parameters<typeof drawArrays>) {
+        count(this);
+        return drawArrays.apply(this, a);
+      };
+    });
+    const drawsIn = async (ms: number) => {
+      const get = () => page.evaluate(() => ({ ...(window as Window & { draws?: Record<string, number> }).draws! }));
+      const a = await get();
+      await page.waitForTimeout(ms);
+      const b = await get();
+      return { keychain: b.keychain - a.keychain, lanyard: b.lanyard - a.lanyard };
+    };
+    await page.goto("/");
+    await expect(page.locator("[data-loader]")).toBeHidden({ timeout: 9000 });
+    await expect(page.locator("[data-keychain] canvas")).toBeAttached({ timeout: 15000 });
+    await expect(page.locator("[data-lanyard] canvas")).toBeAttached({ timeout: 15000 }); // built early, below the hero
+    await page.waitForTimeout(500);
+    const atHero = await drawsIn(1500);
+    expect(atHero.keychain).toBeGreaterThan(0);
+    expect(atHero.lanyard).toBe(0); // About starts right at the bottom edge: not on screen yet
+
+    // About slides over the hero, which stays stuck underneath until it leaves the pile a screen later
+    await page.evaluate(() =>
+      scrollTo(0, document.querySelector<HTMLElement>("header[data-stack]")!.offsetHeight + innerHeight * 0.3),
+    );
+    await expect
+      .poll(() => page.evaluate(() => document.querySelector("#about")!.getBoundingClientRect().top))
+      .toBeLessThan(0);
+    await expect(page.locator("header[data-stack]")).not.toHaveClass(/stack-past/);
+    await page.waitForTimeout(1000);
+    const underAbout = await drawsIn(1500);
+    expect(underAbout.lanyard).toBeGreaterThan(0);
+    expect(underAbout.keychain).toBe(0);
+  });
+
   test("loader shows once per session", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator("[data-loader]")).toBeHidden({ timeout: 7000 });
