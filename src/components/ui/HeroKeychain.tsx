@@ -42,14 +42,17 @@ export function HeroKeychain({ className = "" }: { className?: string }) {
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = box.current;
-    if (!el || !document.documentElement.classList.contains("motion") || !webgl()) return;
+    if (!el || !document.documentElement.classList.contains("motion")) return;
     const io = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return;
       setOn(true);
       io.disconnect();
     });
-    // not before the intro ends: building the scene blocks the main thread and froze the loader's dissolve on phones
-    const cancel = afterIntro(() => io.observe(el));
+    // not before the intro ends: building the scene blocks the main thread and froze the loader's dissolve on phones.
+    // The WebGL check waits too: a page's first context starts up the GPU side, up to ~300 ms of main thread at load.
+    const cancel = afterIntro(() => {
+      if (webgl()) io.observe(el);
+    });
     return () => {
       cancel();
       io.disconnect();
@@ -63,8 +66,9 @@ export function HeroKeychain({ className = "" }: { className?: string }) {
         src="/media/keychain-poster.webp"
         alt={keychain.alt}
         fill
-        priority
-        sizes="(min-width: 1280px) 55vw, 120vw"
+        preload
+        // below xl the box is at most 170vw tall (Intro) × 105/178 ≈ 100vw wide; 120vw fetched a size up for nothing
+        sizes="(min-width: 1280px) 55vw, 100vw"
         className={`object-contain transition-opacity duration-500 ${live ? "opacity-0" : ""}`}
       />
       <ul aria-label="Keychain">

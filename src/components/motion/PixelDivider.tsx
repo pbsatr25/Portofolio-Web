@@ -35,13 +35,11 @@ function Grid({
 }) {
   const id = `grain-${seed}-${cols}`;
   const tile = 144 / cell; // CSS grain tile is 144 px; viewBox units are cells
-  // Static: the divider is not animated (PBS, Dec 2026).
-  const cellRects = (x: number, y: number, h: number) => (
-    <>
-      <rect x={x} y={y} width="1" height={h} />
-      {grain && <rect x={x} y={y} width="1" height={h} fill={`url(#${id})`} opacity={grains[grain].opacity} />}
-    </>
-  );
+  // Static (PBS, Dec 2026), so every cell is one path instead of a <rect> each: ~6,800 fewer elements on the page
+  // to send, hydrate and lay out. Cells never overlap, so one path with the grain's opacity matches the old rects.
+  const d = columns(cols, seed)
+    .map((c) => `M${c.x} 0h1v${c.depth}h-1z` + (c.stray ? `M${c.x} ${c.stray}h1v1h-1z` : ""))
+    .join("");
   return (
     <svg
       viewBox={`0 0 ${cols} 5`}
@@ -56,12 +54,8 @@ function Grid({
           </pattern>
         </defs>
       )}
-      {columns(cols, seed).map((c) => (
-        <g key={c.x}>
-          <g data-col={c.depth}>{cellRects(c.x, 0, c.depth)}</g>
-          {c.stray > 0 && <g data-stray>{cellRects(c.x, c.stray, 1)}</g>}
-        </g>
-      ))}
+      <path d={d} />
+      {grain && <path d={d} fill={`url(#${id})`} opacity={grains[grain].opacity} />}
     </svg>
   );
 }

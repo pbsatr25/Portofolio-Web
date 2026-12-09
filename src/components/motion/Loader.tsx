@@ -62,6 +62,8 @@ export function Loader() {
               alt=""
               width={681}
               height={681}
+              // same sizes as the Statement face, so the three avatars share one small file (was the 1920 px one)
+              sizes="(min-width: 1280px) 230px, 100px"
               className="absolute inset-0 size-full object-cover opacity-0"
             />
           </div>
@@ -71,7 +73,14 @@ export function Loader() {
           className="absolute top-1/2 left-1/2 flex w-max -translate-1/2 flex-col gap-3 opacity-0 xl:flex-row xl:gap-6"
         >
           <div className={`${tile} p-0`}>
-            <Image src="/media/avatar-profile.jpg" alt="" width={681} height={681} className="size-full object-cover" />
+            <Image
+              src="/media/avatar-profile.jpg"
+              alt=""
+              width={681}
+              height={681}
+              sizes="(min-width: 1280px) 230px, 100px"
+              className="size-full object-cover"
+            />
           </div>
           <div
             className={`${tileSize} flex items-center justify-center bg-accent font-pixel text-pixel text-on-accent xl:text-pixel-lg`}

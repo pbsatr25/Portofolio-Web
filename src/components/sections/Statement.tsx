@@ -41,6 +41,8 @@ export function Statement() {
                       alt=""
                       width={681}
                       height={681}
+                      // 1.8em of text-stack-word (max 128 px): about 230 px wide on desktop, under 100 on phones
+                      sizes="(min-width: 1280px) 230px, 100px"
                       className="absolute top-[-0.4em] left-[-0.61em] w-[1.8em] max-w-none"
                     />
                   </span>

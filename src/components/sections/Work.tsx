@@ -66,7 +66,21 @@ export function Work() {
                 >
                   <div className="relative aspect-video overflow-hidden bg-photo-bg xl:aspect-auto xl:flex-1">
                     {p.video ? (
-                      <ShowcaseVideo src={p.video} poster={p.poster} label={p.imageAlt} />
+                      // The poster is a lazy image under the video, not its poster attribute: browsers fetch that at
+                      // once, wherever the video is, so four posters far down the page loaded before the hero image.
+                      // Until it plays, a video without a poster paints nothing and the image shows through.
+                      <>
+                        {p.poster && (
+                          <Image
+                            src={p.poster}
+                            alt=""
+                            fill
+                            sizes="(min-width: 1280px) 60vw, 100vw"
+                            className="object-cover"
+                          />
+                        )}
+                        <ShowcaseVideo src={p.video} label={p.imageAlt} />
+                      </>
                     ) : (
                       p.poster && (
                         <Image

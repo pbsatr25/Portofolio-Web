@@ -73,6 +73,12 @@ test.describe("without JavaScript", () => {
     await expect(page.getByRole("link", { name: /View source code/ })).toHaveCount(0);
   });
 
+  test("home HTML stays small enough to hydrate and lay out quickly", async ({ page }) => {
+    await page.goto("/");
+    // Lighthouse flags pages over 1,500 elements; the pixel dividers alone once added ~6,800 (one <rect> per cell)
+    expect(await page.evaluate(() => document.querySelectorAll("*").length)).toBeLessThan(1500);
+  });
+
   test("the page is no wider than the screen", async ({ page }) => {
     await page.goto("/");
     // clientWidth, not innerWidth: a phone widens innerWidth to the overflow and zooms the whole page out
@@ -262,10 +268,16 @@ test.describe("with motion (regular browser UA, so the motion gate is on)", () =
   }) => {
     await page.addInitScript(() => {
       const w = window as Window & { glEarly?: boolean };
+      const early = () => !document.documentElement.classList.contains("intro-end");
       new MutationObserver(() => {
-        if (document.documentElement.classList.contains("intro-end")) return;
-        if (document.querySelector("[data-keychain] canvas, #about canvas")) w.glEarly = true;
+        if (early() && document.querySelector("[data-keychain] canvas, #about canvas")) w.glEarly = true;
       }).observe(document, { subtree: true, childList: true });
+      // the WebGL support check too: a page's first context starts up the GPU side, up to ~300 ms of main thread
+      const getContext = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, ...args: [string, unknown?]) {
+        if (args[0].startsWith("webgl") && early()) w.glEarly = true;
+        return getContext.apply(this, args);
+      } as typeof getContext;
     });
     await page.goto("/");
     await expect(page.locator("[data-loader]")).toBeHidden({ timeout: 9000 });

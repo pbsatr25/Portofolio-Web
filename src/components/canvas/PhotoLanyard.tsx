@@ -41,7 +41,7 @@ export function PhotoLanyard({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const el = ref.current;
-    if (!el || !document.documentElement.classList.contains("motion") || !webgl()) return;
+    if (!el || !document.documentElement.classList.contains("motion")) return;
     const io = new IntersectionObserver(
       ([e]) => {
         if (!e.isIntersecting) return;
@@ -50,8 +50,10 @@ export function PhotoLanyard({ children }: { children: ReactNode }) {
       },
       { rootMargin: "600px 0px" },
     );
-    // not before the intro ends (see HeroKeychain)
-    const cancel = afterIntro(() => io.observe(el));
+    // not before the intro ends, the WebGL check included (see HeroKeychain)
+    const cancel = afterIntro(() => {
+      if (webgl()) io.observe(el);
+    });
     return () => {
       cancel();
       io.disconnect();
