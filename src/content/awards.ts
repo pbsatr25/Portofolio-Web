@@ -15,10 +15,7 @@ export type Award = {
 export const awardsSection = {
   title: "Awards & certificates",
   description: "Competitions, hackathons, courses and certifications, newest first.",
-  all: "All",
-  filter: "Show",
   view: "View certificate",
-  kinds: { competition: "Competitions", hackathon: "Hackathons", course: "Courses", certification: "Certifications" },
   tag: { competition: "Competition", hackathon: "Hackathon", course: "Course", certification: "Certification" },
 };
 
@@ -38,6 +35,5 @@ export const awards: Award[] = [
     featured: { badge: "1st place", text: "First place in the event's poster design competition." },
   },
   { year: 2025, title: "Juara GCP, cloud and AI", issuer: "Google Cloud", kind: "course" },
-  { year: 2024, title: "Graphic design bootcamp", issuer: "MySkill.id", kind: "course" },
   { year: 2023, title: "OSN Informatics, district level", issuer: "Olimpiade Sains Nasional", kind: "competition" },
 ];

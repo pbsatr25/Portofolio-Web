@@ -112,13 +112,6 @@ html:has(dialog[open]) {
     transform: scaleX(1);
   }
 }
-/* Awards filter: radio chips (Awards.tsx), no JS. Picking a kind hides the rows of every other kind. */
-[data-awards]:has([value="competition"]:checked) [data-kind]:not([data-kind="competition"]),
-[data-awards]:has([value="hackathon"]:checked) [data-kind]:not([data-kind="hackathon"]),
-[data-awards]:has([value="course"]:checked) [data-kind]:not([data-kind="course"]),
-[data-awards]:has([value="certification"]:checked) [data-kind]:not([data-kind="certification"]) {
-  display: none;
-}
 
 /* Marker highlight (Work titles, Experience roles): a white-on-accent copy of the text wipes in from the left.
    Experience files lift out of their folder like paper and straighten. Mouse only; touch taps open the file. */

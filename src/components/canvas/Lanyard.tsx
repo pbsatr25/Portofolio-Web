@@ -109,16 +109,10 @@ export default function Lanyard({ frame, onReady }: Props) {
         stretchTarget = 0;
         root.style.cursor = "";
       };
-      // phones: only a touch that starts on the card stops the page from scrolling
-      const onTouch = (e: TouchEvent) => {
-        const t = e.touches[0];
-        if (t && !overText(e.target) && onCard(t.clientX, t.clientY)) e.preventDefault();
-      };
       addEventListener("pointerdown", onDown);
       addEventListener("pointermove", onMove, { passive: true });
       addEventListener("pointerup", onUp);
       addEventListener("pointercancel", onUp);
-      addEventListener("touchstart", onTouch, { passive: false });
 
       const resize = () => {
         const w = el.clientWidth,
@@ -197,7 +191,6 @@ export default function Lanyard({ frame, onReady }: Props) {
         removeEventListener("pointermove", onMove);
         removeEventListener("pointerup", onUp);
         removeEventListener("pointercancel", onUp);
-        removeEventListener("touchstart", onTouch);
         root.style.cursor = "";
         rig.traverse((o) => {
           if (!(o instanceof THREE.Mesh)) return;

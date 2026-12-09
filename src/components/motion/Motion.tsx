@@ -107,14 +107,6 @@ export function Motion() {
       intro();
     }
 
-    // The keychain drifts slower than the page and shrinks a little (parallax ~0.6).
-    gsap.to("[data-keychain]", {
-      y: () => innerHeight * 0.4,
-      scale: 0.9,
-      ease: "none",
-      scrollTrigger: { trigger: "[data-intro-root]", start: "top top", end: "bottom top", scrub: true },
-    });
-
     // ── Superposition: sticky sections need their height (globals.css [data-stack]) ──
     // Sticky is switched off while ScrollTrigger measures, so trigger positions stay in normal flow.
     const stacks = $("[data-stack]");

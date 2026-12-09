@@ -218,6 +218,45 @@ test.describe("with motion (regular browser UA, so the motion gate is on)", () =
       .toBe(0);
   });
 
+  test("the keychain stays put in the hero while the page scrolls (no parallax drop)", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator("[data-loader]")).toBeHidden({ timeout: 9000 });
+    await expect(page.locator("html")).toHaveClass(/intro-done/);
+    await page.waitForTimeout(1500); // the keychain's drop-in intro tween
+    // offset from the wordmark: both live in the sticky hero, so it must not change with scroll
+    const offset = () =>
+      page.evaluate(
+        () =>
+          document.querySelector("[data-keychain]")!.getBoundingClientRect().top -
+          document.querySelector("h1")!.getBoundingClientRect().top,
+      );
+    const before = await offset();
+    await page.evaluate(() => scrollTo(0, innerHeight * 0.5));
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(100);
+    await page.waitForTimeout(600); // Lenis + scrub settle
+    expect(Math.abs((await offset()) - before)).toBeLessThan(2);
+  });
+
+  test("on a phone, nothing listens to touches in a way that makes a swipe wait for JS", async ({ page, isMobile }) => {
+    if (!isMobile) return; // touch only
+    await page.goto("/");
+    await expect(page.locator("[data-loader]")).toBeHidden({ timeout: 9000 });
+    await expect(page.locator("[data-keychain] canvas")).toBeAttached({ timeout: 15000 });
+    await page.evaluate(() => document.querySelector("#about")!.scrollIntoView());
+    await expect(page.locator("[data-lanyard] canvas")).toBeAttached({ timeout: 15000 });
+    // A non-passive touchstart/touchmove on window or document makes the browser wait for the main thread (busy with
+    // WebGL) before every scroll; drags rely on touch-action instead.
+    const cdp = await page.context().newCDPSession(page);
+    const blocking: string[] = [];
+    for (const target of ["window", "document"]) {
+      const { result } = await cdp.send("Runtime.evaluate", { expression: target });
+      const { listeners } = await cdp.send("DOMDebugger.getEventListeners", { objectId: result.objectId! });
+      for (const l of listeners)
+        if (/^touch(start|move)$/.test(l.type) && !l.passive) blocking.push(`${target} ${l.type}`);
+    }
+    expect(blocking).toEqual([]);
+  });
+
   test("loader shows once per session", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator("[data-loader]")).toBeHidden({ timeout: 7000 });
@@ -312,19 +351,6 @@ test.describe("Experience", () => {
     expect(b.y + b.height).toBeLessThanOrEqual(desk.y + desk.height + 1);
     expect(Number(await photo.evaluate((el) => el.style.zIndex))).toBeGreaterThan(3); // grabbed one on top
   });
-});
-
-test("awards filter hides the other kinds, without JavaScript", async ({ browser }) => {
-  const context = await browser.newContext({ javaScriptEnabled: false });
-  const page = await context.newPage();
-  await page.goto("/#awards");
-  const rows = page.locator("#awards [data-kind]");
-  const total = await rows.count();
-  await page.locator("#awards label", { hasText: "Courses" }).click();
-  await expect(rows.filter({ visible: true })).toHaveCount(2);
-  await page.locator("#awards label", { hasText: "All" }).click();
-  await expect(rows.filter({ visible: true })).toHaveCount(total);
-  await context.close();
 });
 
 test.describe("Contact form", () => {

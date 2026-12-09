@@ -53,8 +53,13 @@ export function PhotoLanyard({ children }: { children: ReactNode }) {
     return () => io.disconnect();
   }, []);
 
+  // touch-pan-y: on phones a vertical swipe over the photo always scrolls the page; sideways drags swing the card
   return (
-    <div ref={ref} data-lanyard={live || undefined} className="relative aspect-[557/720] w-full shrink-0 xl:w-[38.7%]">
+    <div
+      ref={ref}
+      data-lanyard={live || undefined}
+      className="relative aspect-[557/720] w-full shrink-0 touch-pan-y touch-pinch-zoom xl:w-[38.7%]"
+    >
       <div className={`size-full transition-opacity duration-500 ${live ? "opacity-0" : ""}`}>{children}</div>
       {/* Full section width (span), up to the section's top edge for the strap and well below the photo for a
           pull-down. It sits BEHIND the text column (z-10 in About.tsx). */}

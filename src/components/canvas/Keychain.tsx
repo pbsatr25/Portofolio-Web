@@ -245,7 +245,8 @@ export default function Keychain({ onReady, onTap, callout }: Props) {
         };
         const onUp = (e: PointerEvent) => {
           if (!down) return;
-          const tap = !dragging && performance.now() - down.t < 500 && down.i >= 0;
+          // pointercancel = the browser took the touch for a vertical scroll: not a tap
+          const tap = e.type === "pointerup" && !dragging && performance.now() - down.t < 500 && down.i >= 0;
           if (tap) {
             charms[down.i].fwd.v += FORWARD.kick;
             onTap(down.i);
@@ -258,11 +259,6 @@ export default function Keychain({ onReady, onTap, callout }: Props) {
         const onLeave = () => {
           hover = -1;
           if (!dragging) ringTarget.set(0, 0);
-        };
-        // phones: only a touch that starts on the keychain stops the page from scrolling
-        const onTouch = (e: TouchEvent) => {
-          const t = e.touches[0];
-          if (t && !overText(e.target) && pick(t.clientX, t.clientY) !== -2) e.preventDefault();
         };
         // phone tilt nudges the ring; iOS asks for permission, which needs a tap, so it is asked on the first grab
         const onOrient = (e: DeviceOrientationEvent) => (tilt.x = THREE.MathUtils.clamp((e.gamma ?? 0) / 40, -1, 1));
@@ -278,7 +274,6 @@ export default function Keychain({ onReady, onTap, callout }: Props) {
         addEventListener("pointerup", onUp);
         addEventListener("pointercancel", onUp);
         document.addEventListener("pointerleave", onLeave);
-        addEventListener("touchstart", onTouch, { passive: false });
         addEventListener("deviceorientation", onOrient);
 
         const resize = () => {
@@ -383,7 +378,6 @@ export default function Keychain({ onReady, onTap, callout }: Props) {
           removeEventListener("pointerup", onUp);
           removeEventListener("pointercancel", onUp);
           document.removeEventListener("pointerleave", onLeave);
-          removeEventListener("touchstart", onTouch);
           removeEventListener("deviceorientation", onOrient);
           root.style.cursor = "";
           rig.traverse((o) => {
@@ -410,7 +404,9 @@ export default function Keychain({ onReady, onTap, callout }: Props) {
   return (
     <div
       ref={host}
-      className="absolute top-0"
+      // phones: a vertical swipe always scrolls the page (handled by the browser, no JS wait); sideways drags and taps
+      // reach the keychain
+      className="absolute top-0 touch-pan-y touch-pinch-zoom"
       style={{ left: `-${PAD.left * 100}%`, right: `-${PAD.right * 100}%`, bottom: `-${PAD.bottom * 100}%` }}
     />
   );

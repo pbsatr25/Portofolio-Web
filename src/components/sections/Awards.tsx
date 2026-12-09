@@ -1,20 +1,14 @@
 import Image from "next/image";
-import { awards, awardsSection as a, type AwardKind } from "@/content/awards";
+import { awards, awardsSection as a } from "@/content/awards";
 import { PixelDivider } from "@/components/motion/PixelDivider";
 
-// Filter chips are radio buttons; globals.css ([data-awards]) hides the other kinds with :has(), so it works
-// without JS. Only kinds that have entries get a chip.
-const kinds = (Object.keys(a.kinds) as AwardKind[]).filter((k) => awards.some((x) => x.kind === k));
 const featured = awards.find((x) => x.featured);
-const chip =
-  "flex min-h-11 cursor-pointer items-center border border-line px-4 text-small peer-checked:border-ink peer-checked:bg-ink peer-checked:text-on-dark peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent";
 
 export function Awards() {
   return (
     <section
       data-stack
       data-ground="light"
-      data-awards
       id="awards"
       aria-labelledby="awards-title"
       className="relative overflow-x-clip bg-bg"
@@ -27,27 +21,6 @@ export function Awards() {
           </h2>
           <p className="max-w-110 text-lead text-ink-muted">{a.description}</p>
         </div>
-
-        <fieldset className="flex flex-wrap gap-2">
-          <legend className="sr-only">{a.filter}</legend>
-          {[
-            ["all", a.all, awards.length] as const,
-            ...kinds.map((k) => [k, a.kinds[k], awards.filter((x) => x.kind === k).length] as const),
-          ].map(([value, label, count]) => (
-            <label key={value}>
-              <input
-                type="radio"
-                name="award-kind"
-                value={value}
-                defaultChecked={value === "all"}
-                className="peer sr-only"
-              />
-              <span className={chip}>
-                {label} · {count}
-              </span>
-            </label>
-          ))}
-        </fieldset>
 
         <div className="grid gap-10 xl:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] xl:gap-16">
           {featured?.featured && (
@@ -77,7 +50,6 @@ export function Awards() {
             {awards.map((x) => (
               <li
                 key={x.title}
-                data-kind={x.kind}
                 className="grid grid-cols-[3.5rem_minmax(0,1fr)] items-center gap-x-4 gap-y-3 border-b border-line py-6 xl:grid-cols-[6rem_minmax(0,1fr)_auto_auto] xl:gap-x-8"
               >
                 <p className="self-start font-pixel text-pixel xl:self-center">{x.year}</p>
