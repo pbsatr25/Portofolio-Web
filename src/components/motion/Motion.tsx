@@ -129,35 +129,6 @@ export function Motion() {
     ScrollTrigger.addEventListener("refreshInit", stackOff);
     ScrollTrigger.addEventListener("refresh", stackOn);
 
-    // ── Pixel dividers: columns grow row by row as the section rises, strays twinkle ──
-    const dividers = (grid: string) => {
-      for (const svg of $(`[data-divider] ${grid}`)) {
-        const cols = $("[data-col]", svg);
-        const strays = $("[data-stray]", svg);
-        gsap
-          .timeline({ scrollTrigger: { trigger: svg, start: "top bottom", end: "top 35%", scrub: 0.6 } })
-          .from(cols, {
-            scaleY: 0,
-            transformOrigin: "50% 0%",
-            ease: (t) => Math.ceil(t * 3) / 3, // whole rows, never a half pixel
-            stagger: { each: 0.004, from: "random" },
-          })
-          .from(strays, { opacity: 0, ease: "steps(1)", stagger: { each: 0.01, from: "random" } }, 0.15);
-        // idle: a few stray pixels blink while the divider is on screen
-        const blink = gsap.to(strays, {
-          opacity: 0,
-          ease: "steps(1)",
-          duration: 0.5,
-          repeat: -1,
-          yoyo: true,
-          repeatDelay: 1.6,
-          stagger: { each: 0.37, from: "random", repeat: -1 },
-          paused: true,
-        });
-        ScrollTrigger.create({ trigger: svg, onToggle: (self) => (self.isActive ? blink.play() : blink.pause()) });
-      }
-    };
-
     // ── About: photo opens from the bottom, facts stagger in ─────
     const about = document.querySelector("#about");
     if (about) {
@@ -237,11 +208,6 @@ export function Motion() {
         stagger: 0.2,
         scrollTrigger: once(document.querySelector("#work")!, "top 35%"),
       });
-
-    // ── Pixel dividers ───────────────────────────────────────────
-    const mm = gsap.matchMedia();
-    mm.add("(min-width: 1280px)", () => dividers(".divider-desktop"));
-    mm.add("(max-width: 1279px)", () => dividers(".divider-mobile"));
 
     // ── Contact: SAY HELLO rises letter by letter, pixel band slides in ──
     const hello = document.querySelector("[data-hello]");
@@ -355,7 +321,6 @@ export function Motion() {
     gsap.to("[data-cue]", { opacity: 0.2, ease: "steps(1)", duration: 0.35, repeat: -1, yoyo: true, stagger: 0.35 });
 
     return () => {
-      mm.revert();
       ro.disconnect();
       ScrollTrigger.removeEventListener("refreshInit", stackOff);
       ScrollTrigger.removeEventListener("refresh", stackOn);

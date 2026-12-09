@@ -35,7 +35,7 @@ function Grid({
 }) {
   const id = `grain-${seed}-${cols}`;
   const tile = 144 / cell; // CSS grain tile is 144 px; viewBox units are cells
-  // Each column / stray is its own <g> so Motion.tsx can grow the columns row by row and twinkle the strays.
+  // Static: the divider is not animated (PBS, Dec 2026).
   const cellRects = (x: number, y: number, h: number) => (
     <>
       <rect x={x} y={y} width="1" height={h} />

@@ -128,6 +128,29 @@ test.describe("with motion (regular browser UA, so the motion gate is on)", () =
       "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36",
   });
 
+  test("constellation: a moving field with a mouse, only the tap ring on touch", async ({ page, isMobile }) => {
+    // painted pixels on the constellation canvas (0 when it is not in the page yet)
+    const painted = () =>
+      page.evaluate(() => {
+        const c = document.querySelector<HTMLCanvasElement>("[data-ground] > canvas");
+        const data = c?.getContext("2d")?.getImageData(0, 0, c.width, c.height).data ?? [];
+        let n = 0;
+        for (let i = 3; i < data.length; i += 4) if (data[i] > 0) n++;
+        return n;
+      });
+    await page.goto("/");
+    await expect(page.locator("[data-loader]")).toBeHidden({ timeout: 7000 });
+    await page.waitForTimeout(300);
+    if (!isMobile) {
+      expect(await painted()).toBeGreaterThan(0);
+      return;
+    }
+    expect(await painted()).toBe(0);
+    await page.touchscreen.tap(20, 300);
+    await expect.poll(painted).toBeGreaterThan(0);
+    await expect.poll(painted, { timeout: 4000 }).toBe(0); // the ring fades and the loop stops
+  });
+
   test("loader clears within 7 s, intro is visible, nothing overflows, no console errors", async ({ page }) => {
     const errors: string[] = [];
     page.on("console", (m) => m.type() === "error" && errors.push(m.text()));

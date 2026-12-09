@@ -82,7 +82,10 @@ export function Constellation() {
     };
 
     const mobile = matchMedia("(max-width: 767px)").matches;
-    const n = mobile ? 45 : 90;
+    // Touch screens: no drifting field (redrawing it every frame fought the scroll), only the tap ring,
+    // and the loop runs just while a ring is alive.
+    const ringOnly = matchMedia("(hover: none)").matches;
+    const n = ringOnly ? 0 : mobile ? 45 : 90;
     const xs = new Float32Array(n),
       ys = new Float32Array(n); // drawn positions (viewport px)
     const bx = new Float32Array(n),
@@ -119,13 +122,13 @@ export function Constellation() {
 
     const pointer = { x: -1e4, y: -1e4, active: false };
     const q = { x: -1e4, y: -1e4 }; // query point trails the pointer
-    const wave = { x: 0, y: 0, t: WAVE_LIFE };
+    const wave = { x: 0, y: 0, t: WAVE_LIFE, at: -Infinity }; // at: tap time (ms); t: seconds since
 
     const draw = (dt: number) => {
       readGrounds();
       placeCanvas();
       const shift = (scrollY * PARALLAX) % h;
-      wave.t += dt;
+      wave.t = (performance.now() - wave.at) / 1000; // wall clock: the ring ends on time even at a low frame rate
       const front = wave.t * WAVE_SPEED;
       const waveOn = wave.t < WAVE_LIFE;
 
@@ -244,17 +247,18 @@ export function Constellation() {
     let raf = 0,
       last = performance.now();
     const loop = (now: number) => {
-      draw(Math.min(0.05, (now - last) / 1000));
+      draw(Math.min(0.05, Math.max(0, now - last) / 1000)); // the first frame can be stamped before start() ran
       last = now;
-      raf = requestAnimationFrame(loop);
+      if (!ringOnly || wave.t < WAVE_LIFE) raf = requestAnimationFrame(loop);
     };
     const start = () => {
       cancelAnimationFrame(raf);
       last = performance.now();
       raf = requestAnimationFrame(loop);
     };
-    const onVisibility = () => (document.hidden ? cancelAnimationFrame(raf) : start());
+    const onVisibility = () => (document.hidden ? cancelAnimationFrame(raf) : !ringOnly && start());
     const onMove = (e: PointerEvent) => {
+      if (ringOnly) return; // a finger dragging to scroll is not a cursor: no query point
       if (!pointer.active) {
         q.x = e.clientX;
         q.y = e.clientY;
@@ -268,7 +272,8 @@ export function Constellation() {
       onMove(e);
       wave.x = e.clientX;
       wave.y = e.clientY;
-      wave.t = 0;
+      wave.at = performance.now();
+      if (ringOnly) start();
     };
 
     addEventListener("resize", resize);
@@ -276,7 +281,7 @@ export function Constellation() {
     addEventListener("pointerdown", onDown, { passive: true });
     document.addEventListener("pointerleave", onLeave);
     document.addEventListener("visibilitychange", onVisibility);
-    start();
+    if (!ringOnly) start();
 
     return () => {
       cancelAnimationFrame(raf);
